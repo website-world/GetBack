@@ -1,0 +1,3616 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#236B4E">
+  <meta name="description" content="GetBack AI membantu menemukan dan mengembalikan barang melalui pencocokan AI dan verifikasi kepemilikan yang aman.">
+  <title>GetBack AI — Barang Hilang & Ditemukan</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTgnIGZpbGw9JyMyMzZCNEUnLz48cGF0aCBkPSdNMTQgMzFhMTcgMTcgMCAxIDEgMzAgMTFsOCA4LTYgNi04LThBMTcgMTcgMCAwIDEgMTQgMzFabTkgMGE4IDggMCAxIDAgMTYgMCA4IDggMCAwIDAtMTYgMFonIGZpbGw9J3doaXRlJy8+PC9zdmc+">
+  <style>
+:root {
+  --pine: #236B4E;
+  --pine-deep: #174B37;
+  --bg: #F4F5F1;
+  --card: #FFFFFF;
+  --text: #1E2923;
+  --muted: #68736C;
+  --gold: #D89B35;
+  --danger: #C94A3A;
+  --border: #E3E7E3;
+  --warning: #E9B949;
+  --success-soft: #E7F3EC;
+  --shadow: 0 16px 40px rgba(28, 65, 48, .10);
+  --shadow-sm: 0 8px 20px rgba(28, 65, 48, .08);
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-touch-callout: none; }
+html, body { -webkit-touch-callout: none; }
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: none; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(216,155,53,.35);
+  outline-offset: 2px;
+}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+
+.app-shell { min-height: 100vh; }
+.content-shell { padding-bottom: calc(94px + var(--safe-bottom)); }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  background: rgba(244,245,241,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(227,231,227,.9);
+}
+.topbar-title { font-family: "Plus Jakarta Sans", sans-serif; font-size: 18px; font-weight: 800; display:flex; align-items:center; gap:10px; min-width:0; }
+.topbar-title .topbar-back-btn { flex:0 0 auto; width:38px; height:38px; border-radius:12px; }
+.topbar-title .topbar-title-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.topbar-actions { display: flex; gap: 8px; }
+
+.bottom-navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 8px 12px calc(8px + var(--safe-bottom));
+  background: rgba(255,255,255,.94);
+  border-top: 1px solid rgba(227,231,227,.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 -10px 28px rgba(16,29,23,.07);
+}
+.bottom-nav-inner {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  isolation: isolate;
+}
+.bottom-nav-indicator {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc((100% - 8px) / 3);
+  border-radius: 16px;
+  background: #E8F1EC;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform .32s cubic-bezier(.22,.82,.28,1);
+}
+/*
+  Pixel-precise filled overlay. The overlay uses the exact same grid as the
+  interactive nav buttons and never translates. Only its clipping rectangle
+  moves with the pill, so outline and filled artwork share identical layout
+  coordinates at every animation frame.
+*/
+.bottom-nav-fill-layer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  color: var(--pine-deep);
+  pointer-events: none;
+  overflow: visible;
+  will-change: clip-path;
+  transition: clip-path .32s cubic-bezier(.22,.82,.28,1);
+}
+.bottom-nav-fill-item {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 58px;
+  padding: 7px 6px 6px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--pine-deep);
+}
+.bottom-nav-fill-item > span:first-child,
+.bottom-nav-item > span:first-child {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+.bottom-nav-fill-item svg,
+.bottom-nav-item svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+.bottom-nav-item {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 58px;
+  border: 0;
+  border-radius: 16px;
+  padding: 7px 6px 6px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+.bottom-nav-item:focus { outline: none; }
+.bottom-nav-item.active { background: transparent; color: var(--muted); }
+.bottom-nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 0;
+  transition: .18s ease;
+}
+.icon-btn svg { display: block; margin: auto; }
+.icon-btn:focus { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.icon-btn:active, .btn:active, .service-item:active { transform: scale(.97); }
+
+.page { width: min(100%, 1440px); margin: 0 auto; }
+.page-inner { padding: 18px; }
+
+.hero {
+  background: linear-gradient(145deg, var(--pine-deep), var(--pine));
+  color: white;
+  padding: 18px 18px 92px;
+  border-radius: 0 0 34px 34px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  right: -70px;
+  top: -80px;
+  background: rgba(255,255,255,.08);
+}
+.hero-row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.greeting { color: #fff; font: 800 clamp(28px, 7vw, 42px)/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.035em; margin: 0; }
+.hero h1 { margin: 0; font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; line-height: 1.1; }
+.hero-actions { display: flex; gap: 8px; }
+.hero .icon-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.18); color: white; }
+.hero-meta { position: relative; z-index: 1; margin-top: 22px; display: flex; flex-wrap: wrap; gap: 9px; }
+.meta-pill { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 8px 11px; font-size: 12px; }
+
+.search-card {
+  margin: -70px 18px 0;
+  position: relative;
+  z-index: 3;
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  border: 1px solid rgba(227,231,227,.9);
+}
+.search-card h2 { margin: 0; font: 800 19px/1.2 "Plus Jakarta Sans", sans-serif; }
+.search-mode-tabs { display: block; margin-bottom: 16px; }
+.search-mode-tab { min-height: 44px; border: 0; border-bottom: 2px solid transparent; padding: 0 0 9px; background: transparent; color: var(--muted); font: 800 clamp(14px, 3.8vw, 19px)/1.2 "Plus Jakarta Sans", sans-serif; cursor: none; }
+.search-mode-tab:first-child { text-align: left; }
+.search-mode-tab:last-child { text-align: right; }
+.search-mode-tab:focus { outline: none; color: var(--pine-deep); border-bottom-color: var(--pine); }
+.search-mode-tab.active { color: var(--text); border-bottom-color: var(--pine); }
+.search-card-title { margin: 0 0 16px; padding-bottom: 8px; font: 800 18px/1.25 "Plus Jakarta Sans", sans-serif; color: var(--text); }
+.form-grid { display: grid; gap: 12px; }
+.field { display: grid; gap: 7px; }
+.field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.field-control {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #FBFCFA;
+  color: var(--text);
+  padding: 0 13px;
+}
+textarea.field-control { min-height: 110px; padding-top: 12px; resize: vertical; }
+.search-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.text-btn { border: 0; padding: 6px 0; background: transparent; color: var(--pine); font-weight: 700; }
+.detail-search-link { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 7px 2px 15px; text-align: right; }
+.detail-search-link svg { flex: 0 0 auto; margin-left: 0; }
+
+.btn {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 18px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: .18s ease;
+}
+.btn-primary { background: var(--pine); color: white; box-shadow: 0 10px 20px rgba(35,107,78,.18); }
+.btn-primary:focus { background: var(--pine-deep); transform: translateY(-1px); }
+.btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-ghost { background: transparent; color: var(--pine); }
+.btn-block { width: 100%; }
+.btn-sm { min-height: 38px; padding: 0 13px; font-size: 12px; }
+.btn:disabled { opacity: .34; cursor: none; box-shadow: none; transform: none; pointer-events: none; }
+
+.section { padding: 22px 18px 0; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.section-title { margin: 0; font: 800 18px/1.2 "Plus Jakarta Sans", sans-serif; }
+.section-subtitle { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+.service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
+.service-grid.home-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.compact-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.service-item { border: 0; background: transparent; min-width: 0; width: max-content; max-width: 100%; justify-self: center; padding: 0; display: grid; justify-items: center; gap: 8px; color: var(--text); cursor: none; }
+.service-icon { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; background: #E8F1EC; color: var(--pine); box-shadow: inset 0 0 0 1px rgba(35,107,78,.06); }
+.service-item:nth-child(2) .service-icon { background: #FFF2DD; color: #9B650C; }
+.service-item:nth-child(3) .service-icon { background: #F5EAF7; color: #824C8E; }
+.service-item:nth-child(4) .service-icon { background: #EAF0FF; color: #4163A5; }
+.service-item:nth-child(5) .service-icon { background: #EEF0F2; color: #59636A; }
+.service-item:nth-child(6) .service-icon { background: #E7F5F4; color: #267A74; }
+.service-item:nth-child(7) .service-icon { background: #FFF0EF; color: #A34F47; }
+.service-item:nth-child(8) .service-icon { background: #F1EEE8; color: #6F6555; }
+.service-label { font-size: 11px; font-weight: 700; line-height: 1.25; text-align: center; }
+
+.banner {
+  border-radius: var(--radius-xl);
+  min-height: 150px;
+  padding: 22px;
+  background: linear-gradient(135deg, #F7E5B9, #F2F6E8);
+  display: grid;
+  grid-template-columns: 1fr 86px;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid rgba(216,155,53,.16);
+  overflow: hidden;
+}
+.banner h3 { margin: 0 0 8px; font: 800 17px/1.25 "Plus Jakarta Sans", sans-serif; }
+.banner p { margin: 0 0 14px; color: #5F655F; font-size: 12px; line-height: 1.55; }
+.banner-art { width: 86px; height: 86px; border-radius: 26px; display: grid; place-items: center; background: rgba(255,255,255,.62); color: var(--pine); transform: rotate(6deg); }
+.banner-carousel { overflow: hidden; border-radius: var(--radius-xl); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.banner-track { display: flex; width: 100%; transition: transform .34s cubic-bezier(.22,.75,.25,1); will-change: transform; }
+.banner-track.dragging { transition: none; }
+.banner-slide { flex: 0 0 100%; width: 100%; min-width: 100%; }
+.carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; background: #CBD1CC; }
+.dot.active { width: 22px; border-radius: 999px; background: var(--pine); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat-card { border: 1px solid var(--border); background: var(--card); border-radius: 18px; padding: 15px 10px; text-align: center; box-shadow: var(--shadow-sm); }
+.stat-number { display: block; font: 800 24px/1 "Plus Jakarta Sans", sans-serif; color: var(--pine); }
+.stat-label { display: block; margin-top: 7px; color: var(--muted); font-size: 11px; line-height: 1.2; }
+
+.my-found-section { padding: 0 18px 18px; }
+.my-found-section .section-head { margin: 18px 0 12px; }
+.my-found-section .section-title { margin: 0; }
+.my-found-list { display: grid; gap: 12px; }
+.my-found-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; display: grid; grid-template-columns: 86px 1fr; gap: 13px; box-shadow: var(--shadow-sm); }
+.my-found-card .item-image { min-height: 86px; }
+.my-found-status { display: inline-flex; align-items: center; width: fit-content; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; background: #EEF1EF; color: var(--text-secondary); }
+.my-found-status.active { background: #E3F3EA; color: #17603F; }
+.my-found-status.taken { background: #F0F1F0; color: #59635D; }
+.my-found-empty { text-align: center; padding: 34px 18px 28px; color: var(--text-secondary); background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.my-found-empty-icon { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 20px; display: grid; place-items: center; background: #EAF2ED; color: var(--pine); }
+.my-found-empty h3 { margin: 0 0 7px; color: var(--text-primary); font-size: 15px; font-weight: 800; }
+.my-found-empty p { margin: 0 auto; max-width: 300px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.owned-detail-action { margin-top: 16px; }
+.card-list { display: grid; gap: 12px; }
+.item-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; display: grid; grid-template-columns: 86px 1fr; gap: 13px; box-shadow: var(--shadow-sm); }
+.item-image { min-height: 88px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, #E7ECE8, #F7F7F3); color: var(--pine); overflow: hidden; }
+.item-title { margin: 0; font-size: 15px; font-weight: 800; }
+.item-meta { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.item-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 6px 9px; font-size: 10px; font-weight: 800; }
+.badge-high { color: #17603F; background: #E3F3EA; }
+.badge-medium { color: #815B00; background: #FFF3CC; }
+.badge-low { color: #59636A; background: #EEF0F2; }
+.badge-danger { color: #9D352A; background: #FCE9E6; }
+.badge-new { color: white; background: var(--pine); }
+
+.horizontal-list { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: 12px; overflow-x: auto; padding: 1px 1px 10px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.horizontal-list::-webkit-scrollbar { display: none; }
+.found-card { scroll-snap-align: start; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 12px; box-shadow: var(--shadow-sm); }
+.found-thumb { height: 118px; border-radius: 16px; background: linear-gradient(135deg, #DDE8E1, #F5EBDC); display: grid; place-items: center; color: var(--pine); position: relative; }
+.found-thumb .badge { position: absolute; top: 9px; left: 9px; }
+.found-card h3 { margin: 11px 0 6px; font-size: 14px; }
+.found-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(16,29,23,.38);
+  transition: background-color .24s ease;
+}
+.sheet {
+  width: min(100%, 720px);
+  height: auto;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -18px 46px rgba(16,29,23,.18);
+  transform: translate3d(0, 0, 0);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+.sheet.dragging { transition: none; }
+.sheet.compact-sheet { max-height: min(34dvh, 250px); }
+.sheet-backdrop.centered-modal { align-items: center; padding: 20px; }
+.sheet.centered-sheet {
+  width: min(calc(100% - 24px), 420px);
+  max-height: min(70dvh, 460px);
+  border-radius: 24px;
+  box-shadow: 0 22px 60px rgba(16,29,23,.24);
+  transform: none;
+  animation: centeredModalIn .2s ease-out both;
+}
+.sheet.centered-sheet .sheet-head { padding: 20px 20px 12px; }
+.sheet.centered-sheet .sheet-body { padding: 0 20px 20px; }
+@keyframes centeredModalIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+.home-continue-btn { margin-top: 18px; }
+.sheet-drag-region {
+  flex: 0 0 auto;
+  padding: 8px 18px 0;
+  background: var(--card);
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sheet-drag-region:active { cursor: none; }
+.sheet-handle {
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #C5CBC7;
+  color: transparent;
+  font-size: 0;
+  pointer-events: none;
+}
+.sheet-head { display: flex; justify-content: center; align-items: center; text-align: center; padding-bottom: 14px; }
+.sheet-head h2 { margin: 0; font: 800 19px/1.2 "Plus Jakarta Sans", sans-serif; }
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 18px calc(24px + var(--safe-bottom));
+}
+.quick-prompts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+.chip { white-space: nowrap; border: 1px solid var(--border); background: #FBFCFA; border-radius: 999px; padding: 9px 12px; font-size: 11px; font-weight: 700; color: var(--text); }
+.chat-log { display: grid; gap: 10px; margin: 12px 0; }
+.message { max-width: 86%; border-radius: 16px; padding: 11px 13px; font-size: 12px; line-height: 1.55; }
+.message.ai { background: #EEF5F1; color: var(--text); }
+.message.user { justify-self: end; background: var(--pine); color: white; }
+.chat-input { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
+
+.security-note { display: flex; gap: 10px; padding: 12px; border-radius: 14px; background: #F6F8F5; color: var(--muted); font-size: 11px; line-height: 1.5; margin: 16px 0; }
+
+.page-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 18px; box-shadow: var(--shadow-sm); }
+.page-grid { display: grid; gap: 16px; }
+.stepper { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
+.step { min-width: 110px; border-radius: 14px; padding: 10px; background: #F3F5F2; color: var(--muted); font-size: 10px; font-weight: 800; }
+.step.active { background: var(--pine); color: white; }
+.step.done { background: #E4F1E9; color: var(--pine); }
+.step-number { display: block; font-size: 15px; margin-bottom: 3px; }
+.form-section { display: grid; gap: 14px; }
+.form-row { display: grid; gap: 12px; }
+.form-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+.upload-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.upload-box { aspect-ratio: 1; border: 1.5px dashed #BFC8C1; border-radius: 16px; background: #FAFBF9; color: var(--muted); display: grid; place-items: center; text-align: center; padding: 8px; font-size: 10px; }
+.report-photo-slot { position: relative; overflow: hidden; cursor: none; align-content: center; gap: 6px; }
+.report-photo-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.report-photo-slot span { position: relative; z-index: 1; }
+.report-photo-slot:has(.report-photo-preview) span { align-self: end; margin: 0 4px 4px; padding: 4px 7px; border-radius: 999px; background: rgba(255,255,255,.9); color: var(--text); }
+.photo-requirement { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.photo-requirement.complete { color: var(--pine); font-weight: 700; }
+.summary-list { display: grid; gap: 10px; }
+.summary-row { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.summary-row span:first-child { color: var(--muted); }
+
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.filter-chip { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 999px; padding: 9px 12px; white-space: nowrap; font-size: 11px; font-weight: 800; }
+.filter-chip.active { background: var(--pine); color: white; border-color: var(--pine); }
+
+.detail-gallery { min-height: 260px; border-radius: 22px; background: linear-gradient(135deg, #DCE7E0, #F7EFE3); color: var(--pine); display: grid; place-items: center; overflow:hidden; }
+.detail-gallery.swipe-gallery { display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; scrollbar-width:none; }
+.detail-gallery.swipe-gallery::-webkit-scrollbar { display:none; }
+.detail-photo-slide { flex:0 0 100%; width:100%; min-height:260px; scroll-snap-align:start; scroll-snap-stop:always; display:grid; place-items:center; background:inherit; }
+.detail-photo-slide img { width:100%; height:100%; min-height:260px; object-fit:cover; }
+.detail-gallery-wrap { position:relative; }
+.detail-photo-count { margin-top:8px; color:var(--muted); font-size:11px; text-align:center; }
+.detail-gallery-dots { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; z-index:3; padding:6px 8px; border-radius:999px; background:rgba(0,0,0,.16); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); pointer-events:none; }
+.detail-gallery-dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); transition:transform .18s ease, background .18s ease; }
+.detail-gallery-dot.active { background:#fff; transform:scale(1.28); }
+.detail-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.meta-card { border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: #FBFCFA; }
+.meta-card span { display: block; color: var(--muted); font-size: 10px; }
+.meta-card strong { display: block; margin-top: 4px; font-size: 12px; }
+.detail-description-block { margin: 14px 0; border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: #FBFCFA; }
+.detail-description-block span { display:block; color:var(--muted); font-size:10px; margin-bottom:5px; }
+.detail-description-block p { margin:0; font-size:12px; line-height:1.7; color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.ai-analysis { border-radius: 18px; padding: 16px; background: #EDF5F1; border: 1px solid #DDECE4; }
+.ai-analysis h3 { margin: 0 0 10px; font-size: 14px; }
+.analysis-list { display: grid; gap: 8px; font-size: 12px; }
+.analysis-item { display: flex; align-items: center; gap: 8px; }
+.warning-note { border-left: 4px solid var(--warning); padding: 12px 14px; background: #FFF8E4; color: #655221; font-size: 11px; line-height: 1.55; border-radius: 0 14px 14px 0; }
+.map-box { height: 180px; border-radius: 18px; position: relative; overflow: hidden; background-image: linear-gradient(90deg, rgba(35,107,78,.08) 1px, transparent 1px), linear-gradient(rgba(35,107,78,.08) 1px, transparent 1px); background-size: 32px 32px; background-color: #EFF4F0; }
+.map-live iframe { width:100%; height:100%; border:0; display:block;  pointer-events:none; touch-action:pan-y; }
+.two-photo-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.settings-grid { display:grid; gap:14px; }
+.admin-row { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+.admin-row:last-child { border-bottom:0; }
+.backend-status { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-top:10px; }
+.backend-dot { width:8px; height:8px; border-radius:999px; background:#A7B0AA; }
+.backend-dot.on { background:var(--green); }
+.map-pin { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 48px; height: 48px; border-radius: 18px 18px 18px 4px; rotate: -45deg; background: var(--pine); color: white; display: grid; place-items: center; box-shadow: var(--shadow-sm); }
+.map-pin svg { rotate: 45deg; }
+
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+.tab { border: 0; background: transparent; padding: 10px 11px; color: var(--muted); font-size: 11px; font-weight: 800; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab.active { color: var(--pine); border-color: var(--pine); }
+.timeline { display: grid; gap: 12px; margin-top: 12px; }
+.timeline-card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px 15px 15px 42px; }
+.timeline-card::before { content: ""; position: absolute; left: 17px; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: var(--pine); box-shadow: 0 0 0 5px #E9F2ED; }
+.timeline-card h3 { margin: 0 0 5px; font-size: 13px; }
+.timeline-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.profile-head { background: linear-gradient(145deg, var(--pine-deep), var(--pine)); color: white; border-radius: 24px; padding: 20px; display: flex; gap: 14px; align-items: center; }
+.avatar { width: 60px; height: 60px; border-radius: 20px; background: rgba(255,255,255,.16); display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+.profile-head h2 { margin: 0; font-size: 18px; }
+.profile-head p { margin: 4px 0 0; color: rgba(255,255,255,.78); font-size: 11px; }
+.menu-list { display: grid; }
+.menu-item { min-height: 54px; border: 0; border-bottom: 1px solid var(--border); background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; color: var(--text); }
+.menu-left { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; }
+.menu-left svg { color: var(--pine); }
+
+.notification-item { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.notification-item.unread { background: linear-gradient(90deg, rgba(35,107,78,.05), transparent); }
+.notification-icon { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: #E9F2ED; color: var(--pine); }
+.notification-item h3 { margin: 0 0 4px; font-size: 12px; }
+.notification-item p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.notification-time { color: var(--muted); font-size: 9px; white-space: nowrap; }
+
+.admin-grid { display: grid; gap: 12px; }
+.admin-card { border: 1px solid var(--border); border-radius: 18px; padding: 15px; background: var(--card); }
+.admin-card h3 { margin: 0 0 6px; font-size: 13px; }
+.admin-card p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+.state-card { text-align: center; padding: 34px 18px; border: 1px dashed #C8D0CA; border-radius: 22px; background: #FBFCFA; }
+.state-icon { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 20px; display: grid; place-items: center; background: #EAF2ED; color: var(--pine); }
+.state-card h3 { margin: 0 0 7px; font-size: 15px; }
+.state-card p { margin: 0 auto 15px; max-width: 320px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+.toast { position: fixed; left: 50%; bottom: calc(92px + var(--safe-bottom)); transform: translateX(-50%); z-index: 120; background: #1F2B25; color: white; border-radius: 14px; padding: 12px 15px; font-size: 11px; box-shadow: var(--shadow); animation: fadeUp .2s ease; }
+.offline-bar { position: sticky; top: 64px; z-index: 35; background: #FFF3CC; color: #6A5400; text-align: center; padding: 8px 12px; font-size: 11px; font-weight: 700; }
+.skeleton { position: relative; overflow: hidden; background: #E8ECE8; border-radius: 12px; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: shimmer 1.4s infinite; }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fadeUp { from { transform: translate(-50%, 8px); opacity: 0; } }
+
+@media (min-width: 700px) {
+  .page-inner, .section { padding-left: 28px; padding-right: 28px; }
+  .hero { padding-left: 28px; padding-right: 28px; }
+  .search-card { margin-left: 28px; margin-right: 28px; }
+  .form-row.two { grid-template-columns: repeat(2, 1fr); }
+  .horizontal-list { grid-auto-columns: 38%; }
+  .card-list.two-col { grid-template-columns: repeat(2, 1fr); }
+  .admin-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  body { overflow-x: hidden; }
+  .main-area { margin-left: 0; }
+  .content-shell { padding-bottom: 112px; }
+  .topbar { padding-left: 28px; padding-right: 28px; }
+  .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, .8fr); align-items: start; gap: 18px; padding: 18px 28px 0; }
+  .dashboard-grid .section { padding: 0; }
+  .hero { border-radius: 0 0 34px 34px; padding-left: 28px; padding-right: 28px; }
+  .search-card { margin-left: 28px; margin-right: 28px; }
+  .service-grid { grid-template-columns: repeat(4, 1fr); }
+  .horizontal-list { grid-auto-columns: 45%; }
+  .page-grid.two { grid-template-columns: minmax(0, 1.4fr) minmax(300px, .6fr); align-items: start; }
+  .bottom-navbar {
+    left: 50%;
+    right: auto;
+    bottom: 16px;
+    width: min(520px, calc(100% - 32px));
+    transform: translateX(-50%);
+    padding: 7px;
+    border: 1px solid rgba(227,231,227,.95);
+    border-radius: 22px;
+    box-shadow: 0 16px 42px rgba(16,29,23,.14);
+  }
+  .bottom-nav-item { min-height: 56px; }
+  .sheet { width: min(720px, calc(100% - 32px)); border-radius: 26px 26px 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+.ui-icon{display:inline-block;flex:0 0 auto;vertical-align:middle}.loader-spin{animation:spin 1s linear infinite}
+
+  
+
+/* =========================================================
+   RESPONSIVE MATRIX — PHONE / TABLET / LAPTOP
+   Validated against 25 target CSS viewports.
+   ========================================================= */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { min-width: 0; }
+#app, .app-shell, .content-shell, .main-area, .page,
+.page-inner, .section, .search-card, .my-found-section,
+.page-card, .form-grid, .form-row, .form-section,
+.card-list, .my-found-list, .item-card, .my-found-card,
+.detail-gallery-wrap, .detail-gallery, .summary-list {
+  min-width: 0;
+}
+input, select, textarea, button, .field-control, .btn {
+  max-width: 100%;
+  min-width: 0;
+}
+.item-card > *, .my-found-card > *, .summary-row > *,
+.admin-row > *, .notification-item > *, .section-head > *,
+.hero-row > *, .profile-head > *, .menu-item > * {
+  min-width: 0;
+}
+.item-title, .item-meta, .meta-card strong, .summary-row,
+.section-title, .section-subtitle, .menu-left, .notification-item p,
+.notification-item h3 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.page-inner { width: 100%; }
+.form-actions { flex-wrap: wrap; }
+.form-actions > .btn { flex: 1 1 132px; }
+.topbar-actions { flex: 0 0 auto; }
+.bottom-nav-label { min-width: 0; }
+.detail-photo-slide, .detail-photo-slide img { max-width: 100%; }
+
+/* Compact phones: 320–359 CSS px */
+@media (max-width: 359px) {
+  :root {
+    --radius-xl: 20px;
+    --radius-lg: 17px;
+    --radius-md: 14px;
+  }
+  .content-shell { padding-bottom: calc(86px + var(--safe-bottom)); }
+  .topbar { height: 60px; padding: 0 12px; }
+  .topbar-title { font-size: 16px; gap: 7px; }
+  .topbar-title .topbar-back-btn { width: 36px; height: 36px; border-radius: 11px; }
+  .page-inner, .section { padding-left: 12px; padding-right: 12px; }
+  .hero { padding: 16px 14px 84px; border-radius: 0 0 28px 28px; }
+  .greeting { font-size: clamp(25px, 8.2vw, 30px); }
+  .search-card { margin: -64px 12px 0; padding: 15px; border-radius: 20px; }
+  .search-card-title { font-size: 17px; }
+  .my-found-section { padding: 0 12px 16px; }
+  .my-found-section .section-head { margin-top: 17px; }
+  .section-title { font-size: 16px; }
+  .section-subtitle { font-size: 11px; }
+  .field-control { min-height: 46px; padding-left: 11px; padding-right: 11px; }
+  .btn { min-height: 46px; padding-left: 14px; padding-right: 14px; }
+  .page-card { padding: 14px; border-radius: 18px; }
+  .item-card, .my-found-card { grid-template-columns: 72px minmax(0,1fr); gap: 10px; padding: 11px; }
+  .item-image, .my-found-card .item-image { min-height: 72px; border-radius: 14px; }
+  .item-footer { align-items: flex-end; flex-wrap: wrap; }
+  .item-footer .btn { min-height: 38px; }
+  .detail-meta-grid { grid-template-columns: 1fr; }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 220px; }
+  .upload-grid { gap: 6px; }
+  .upload-box { border-radius: 13px; padding: 5px; font-size: 9px; }
+  .summary-row { gap: 10px; font-size: 11px; }
+  .admin-row { grid-template-columns: 1fr; }
+  .admin-row .topbar-actions { flex-wrap: wrap; }
+  .notification-item { grid-template-columns: 38px minmax(0,1fr); }
+  .notification-time { grid-column: 2; }
+  .notification-icon { width: 38px; height: 38px; border-radius: 12px; }
+  .bottom-navbar { padding: 6px 8px calc(6px + var(--safe-bottom)); }
+  .bottom-nav-inner { gap: 3px; }
+  .bottom-nav-indicator { width: calc((100% - 6px) / 3); border-radius: 14px; }
+  .bottom-nav-fill-layer { gap: 3px; }
+  .bottom-nav-item, .bottom-nav-fill-item { min-height: 55px; padding: 6px 3px 5px; gap: 4px; font-size: 9px; }
+  .bottom-nav-item svg, .bottom-nav-fill-item svg,
+  .bottom-nav-fill-item > span:first-child, .bottom-nav-item > span:first-child { width: 21px; height: 21px; }
+  .sheet-body { padding-left: 14px; padding-right: 14px; }
+  .sheet-head { padding-left: 14px; padding-right: 14px; }
+  .toast { width: calc(100% - 24px); text-align: center; }
+}
+
+/* Main phone family: 360–599 CSS px */
+@media (min-width: 360px) and (max-width: 599px) {
+  .page-inner, .section { padding-left: 16px; padding-right: 16px; }
+  .hero { padding-left: 16px; padding-right: 16px; }
+  .search-card { margin-left: 16px; margin-right: 16px; }
+  .my-found-section { padding-left: 16px; padding-right: 16px; }
+  .item-card, .my-found-card { grid-template-columns: 82px minmax(0,1fr); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: clamp(240px, 66vw, 310px); }
+}
+
+/* Large phones and compact tablets */
+@media (min-width: 430px) and (max-width: 699px) {
+  .page-inner, .section { padding-left: 20px; padding-right: 20px; }
+  .hero { padding-left: 20px; padding-right: 20px; }
+  .search-card { margin-left: 20px; margin-right: 20px; }
+  .my-found-section { padding-left: 20px; padding-right: 20px; }
+  .search-card, .my-found-section { width: auto; }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: clamp(270px, 62vw, 390px); }
+}
+
+/* 600–699 tablets: use available width without making controls excessively wide */
+@media (min-width: 600px) and (max-width: 699px) {
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .search-card .home-continue-btn { margin-top: 14px; }
+  .my-found-list, .card-list.two-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .item-card, .my-found-card { grid-template-columns: 78px minmax(0,1fr); }
+  .detail-meta-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+/* Standard tablets: 700–899 */
+@media (min-width: 700px) and (max-width: 899px) {
+  .page { max-width: 860px; }
+  .search-card {
+    width: min(calc(100% - 56px), 760px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .my-found-section {
+    width: min(100%, 816px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .my-found-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .item-card, .my-found-card { grid-template-columns: 80px minmax(0,1fr); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 360px; }
+}
+
+/* Large tablets: 900–1023 */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .page { max-width: 980px; }
+  .page-inner { max-width: 940px; margin-inline: auto; }
+  .search-card { width: min(calc(100% - 64px), 820px); margin-left: auto; margin-right: auto; }
+  .my-found-section { width: min(100%, 900px); margin-inline: auto; padding-left: 32px; padding-right: 32px; }
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .my-found-list, .card-list.two-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 400px; }
+}
+
+/* Laptop / wide tablet shell: 1024–1279 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .page { max-width: 1180px; }
+  .page-inner { max-width: 1080px; margin-inline: auto; }
+  .search-card { width: min(calc(100% - 64px), 880px); margin-left: auto; margin-right: auto; }
+  .my-found-section { width: min(100%, 1000px); margin-inline: auto; padding-left: 32px; padding-right: 32px; }
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .my-found-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 430px; }
+}
+
+/* Common laptops: 1280–1599 */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .page { max-width: 1280px; }
+  .page-inner { max-width: 1120px; margin-inline: auto; }
+  .search-card { width: min(calc(100% - 64px), 920px); margin-left: auto; margin-right: auto; }
+  .my-found-section { width: min(100%, 1080px); margin-inline: auto; padding-left: 32px; padding-right: 32px; }
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .my-found-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .card-list.two-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 460px; }
+}
+
+/* Full-HD and wider */
+@media (min-width: 1600px) {
+  .page { max-width: 1440px; }
+  .page-inner { max-width: 1180px; margin-inline: auto; }
+  .search-card { width: 960px; margin-left: auto; margin-right: auto; }
+  .my-found-section { width: 1120px; max-width: calc(100% - 64px); margin-inline: auto; padding-left: 0; padding-right: 0; }
+  .search-card .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: end; }
+  .my-found-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .detail-gallery, .detail-photo-slide, .detail-photo-slide img { min-height: 480px; }
+}
+
+
+/* =========================================================
+   UNIFIED PRIMARY WORKFLOW RESPONSIVE SHELL
+   Cari Barang + Lapor Temuan follow the exact same surface
+   width/gutters as the Beranda main search card.
+   ========================================================= */
+.workflow-page {
+  width: 100%;
+  max-width: 100%;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-inline: auto;
+}
+.workflow-grid {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+.workflow-card {
+  width: auto;
+  max-width: none;
+  margin-left: 18px;
+  margin-right: 18px;
+  padding: 18px;
+  border-color: rgba(227,231,227,.9);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+}
+
+/* Keep multi-step navigation readable instead of stretching/squeezing
+   differently from the mobile-first Beranda composition. */
+.workflow-card .stepper {
+  width: 100%;
+  max-width: 100%;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+}
+.workflow-card .stepper::-webkit-scrollbar { display: none; }
+.workflow-card .step { flex: 0 0 110px; }
+
+@media (max-width: 359px) {
+  .workflow-page { padding-top: 12px; padding-bottom: 14px; }
+  .workflow-card {
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 15px;
+    border-radius: 20px;
+  }
+  .workflow-card .step { flex-basis: 102px; min-width: 102px; }
+}
+
+@media (min-width: 360px) and (max-width: 429px) {
+  .workflow-card { margin-left: 16px; margin-right: 16px; }
+}
+
+@media (min-width: 430px) and (max-width: 699px) {
+  .workflow-card { margin-left: 20px; margin-right: 20px; }
+}
+
+/* EXACTLY mirror .search-card widths used by Beranda. */
+@media (min-width: 700px) and (max-width: 899px) {
+  .workflow-card {
+    width: min(calc(100% - 56px), 760px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1023px) {
+  .workflow-card {
+    width: min(calc(100% - 64px), 820px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .workflow-card {
+    width: min(calc(100% - 64px), 880px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .workflow-card {
+    width: min(calc(100% - 64px), 920px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 1600px) {
+  .workflow-card {
+    width: 960px;
+    max-width: calc(100% - 64px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Forms remain mobile-first inside the shared surface.  Wider layouts only
+   split groups that are already logically paired; the page itself never
+   becomes a separate desktop-sized canvas. */
+@media (min-width: 700px) {
+  .workflow-card .form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Report photos keep their native three-photo flow, but their geometry is
+   bounded by the same Beranda surface rather than the whole tablet screen. */
+.workflow-card .upload-grid { max-width: 100%; }
+.workflow-card .upload-box { min-width: 0; }
+
+/* Short laptop displays such as 1280×720 / 1366×768 */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .workflow-card { padding-top: 16px; padding-bottom: 16px; }
+  .hero { padding-top: 16px; padding-bottom: 82px; }
+  .greeting { font-size: clamp(30px, 3vw, 38px); }
+  .search-card { margin-top: -64px; padding-top: 16px; padding-bottom: 16px; }
+  .content-shell { padding-bottom: 96px; }
+  .bottom-navbar { bottom: 10px; }
+}
+
+
+
+/* =========================================================
+   FINAL TABLET + DESKTOP ALIGNMENT
+   Use the same 28px outer gutter from tablet upward for Home,
+   Search, Report, and the found-items section. No narrow
+   desktop-only max-width that makes the cards float in the middle.
+   ========================================================= */
+@media (min-width: 700px) {
+  .page {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .search-card,
+  .workflow-card {
+    width: auto !important;
+    max-width: none !important;
+    margin-left: 28px !important;
+    margin-right: 28px !important;
+  }
+
+  .my-found-section {
+    width: auto !important;
+    max-width: none !important;
+    margin-left: 28px !important;
+    margin-right: 28px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .my-found-section .section-head {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .workflow-page,
+  .workflow-grid {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+  }
+}
+
+/* Keep the same outer rhythm on very wide screens as on tablets. */
+@media (min-width: 1280px) {
+  .search-card,
+  .workflow-card,
+  .my-found-section {
+    margin-left: 28px !important;
+    margin-right: 28px !important;
+  }
+}
+
+
+/* Mouse cursor visibility: keep the native OS cursor above all page layers. */
+@media (pointer: fine) {
+  html, body, body * { cursor: default !important; }
+  a, button:not(:disabled), [role="button"], label[for], select, summary,
+  input[type="button"], input[type="submit"], input[type="reset"],
+  input[type="checkbox"], input[type="radio"], input[type="file"],
+  .nav-item, .report-photo-slot, .search-mode-tab, .service-item,
+  .sheet-drag-region { cursor: pointer !important; }
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea, [contenteditable="true"] { cursor: text !important; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
+}
+@media (pointer: coarse) {
+  html, body, body * { cursor: auto !important; }
+}
+
+/* Keep Beranda primary fields in two vertical rows on every screen size. */
+.search-card > .form-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+}
+.search-card > .form-grid > .field {
+  width: 100%;
+  min-width: 0;
+}
+</style>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <noscript>Aplikasi GetBack AI membutuhkan JavaScript untuk dijalankan.</noscript>
+  <script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCa6SDiR3v_8bMnIclPiXw2c19h5RWpD7A",
+  authDomain: "getback-49e73.firebaseapp.com",
+  projectId: "getback-49e73",
+  storageBucket: "getback-49e73.firebasestorage.app",
+  messagingSenderId: "408405708012",
+  appId: "1:408405708012:web:75d9a1c815d2e31b9029c9"
+};
+
+let firebaseApp = null;
+let firebaseAuth = null;
+let firestoreDb = null;
+let firebaseStorage = null;
+let firebaseUser = null;
+let firebaseStatus = navigator.onLine ? 'Menghubungkan' : 'Offline — Firestore tidak tersedia';
+let firebaseAuthError = '';
+let firebaseWriteError = '';
+let firebaseLastVerifiedWrite = 0;
+let firebaseInitPromise = null;
+let initializeApp, getAuth, signInAnonymously, onAuthStateChanged, setPersistence, browserSessionPersistence;
+let getFirestore, collection, doc, getDoc, getDocs, getDocFromServer, getDocsFromServer, setDoc, deleteDoc, query, where, serverTimestamp;
+let getStorage, storageRef, uploadString, getDownloadURL;
+
+async function initFirebase() {
+  if (firebaseUser) return firebaseUser;
+  if (!navigator.onLine) { firebaseStatus = 'Offline — Firestore tidak tersedia'; return null; }
+  if (firebaseInitPromise) return firebaseInitPromise;
+  firebaseStatus = 'Menghubungkan';
+  firebaseInitPromise = (async () => {
+    const [appMod, authMod, dbMod, storageMod] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js'),
+      import('https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js')
+    ]);
+    ({ initializeApp } = appMod);
+    ({ getAuth, signInAnonymously, onAuthStateChanged, setPersistence, browserSessionPersistence } = authMod);
+    ({ getFirestore, collection, doc, getDoc, getDocs, getDocFromServer, getDocsFromServer, setDoc, deleteDoc, query, where, serverTimestamp } = dbMod);
+    ({ getStorage, ref: storageRef, uploadString, getDownloadURL } = storageMod);
+
+    firebaseApp = initializeApp(firebaseConfig);
+    firebaseAuth = getAuth(firebaseApp);
+    // Data aplikasi tetap Firestore-only. Identitas anonymous hanya dipertahankan selama sesi tab
+    // agar section barang milik pengguna tidak berubah saat halaman direfresh.
+    await setPersistence(firebaseAuth, browserSessionPersistence);
+    firestoreDb = getFirestore(firebaseApp);
+    firebaseStorage = getStorage(firebaseApp);
+
+    onAuthStateChanged(firebaseAuth, (user) => {
+      firebaseUser = user || null;
+      firebaseStatus = user ? 'Terhubung' : 'Belum terautentikasi';
+      try { render(); } catch {}
+    });
+
+    if (!firebaseAuth.currentUser) await signInAnonymously(firebaseAuth);
+    firebaseUser = firebaseAuth.currentUser;
+    firebaseStatus = firebaseUser ? 'Auth terhubung · memeriksa Firestore' : 'Belum terautentikasi';
+    firebaseAuthError = '';
+
+    if (firebaseUser) {
+      // Jangan membuat dokumen Firestore hanya untuk mengetes koneksi. Dengan begitu,
+      // dokumen yang dihapus lewat Firebase Console tidak dibuat ulang saat app dibuka.
+      firebaseWriteError = '';
+      firebaseStatus = 'Terhubung · Firestore siap';
+    }
+    return firebaseUser;
+  })().catch((error) => {
+    firebaseAuthError = error?.message || 'Firebase gagal dimuat';
+    firebaseStatus = 'Firebase belum siap';
+    firebaseInitPromise = null;
+    console.warn('Firebase gagal diinisialisasi', error);
+    try { render(); } catch {}
+    return null;
+  });
+  return firebaseInitPromise;
+}
+
+// Edisi Firestore-only: aplikasi tidak menyimpan data aplikasi di localStorage/IndexedDB.
+// Hapus key lama dari versi sebelumnya agar cache browser tidak dapat menghidupkan data lama kembali.
+try {
+  [
+    'getback-saved','getback-found-items','getback-activities','getback-claims',
+    'getback-locations','getback-moderation','getback-notifications',
+    'getback-profile-settings','getback-pending-upserts','getback-pending-deletes'
+  ].forEach(key => window.localStorage.removeItem(key));
+} catch {}
+
+const app = document.querySelector('#app');
+
+const state = {
+  view: 'home',
+  history: [],
+  banner: 0,
+  searchStep: 1,
+  reportStep: 1,
+  claimStep: 1,
+  notificationFilter: 'Semua',
+  detailMode: 'search',
+  assistantOpen: false,
+  modal: null,
+  toast: '',
+  loading: false,
+  offline: !navigator.onLine,
+  savedItems: [],
+  reportData: {},
+  reportPhotos: [null, null, null],
+  reportPhotoSignatures: [null, null, null],
+  reportSubmitting: false,
+  claimData: {},
+  claimFiles: [null, null, null],
+  gpsBusy: false,
+  searchPhoto: null,
+  searchPhotoSignature: null,
+  search: { lokasi:'', kategori:'', nama:'', warna:'', merek:'', tanggal:'', waktu:'', deskripsi:'' },
+  searchResearchConsent: false,
+  currentSearchId: '',
+  currentSearchLatencyMs: 0,
+  matchFeedback: {},
+  chat: []
+};
+
+let foundItems = [];
+let items = [];
+let activities = [];
+let claims = [];
+let savedLocations = [];
+let moderationLogs = [];
+let notifications = [];
+let researchSearches = [];
+let researchFeedback = [];
+const MATCH_MODEL_VERSION = 'getback-multimodal-baseline-v1';
+const PROFILE_DEFAULTS = { name:'', email:'', phone:'', contactPreference:'Pesan di dalam aplikasi', hideExactLocation:true, allowContact:true };
+let profileSettings = { ...PROFILE_DEFAULTS };
+let firebaseSyncEnabled = true;
+
+function isBackendConfigured() {
+  return Boolean(firebaseSyncEnabled && firebaseUser);
+}
+
+async function ensureFirebaseUser() {
+  if (firebaseUser) return firebaseUser;
+  const user = await initFirebase();
+  return user || firebaseAuth?.currentUser || null;
+}
+
+function cloneForCloud(value) {
+  try { return structuredClone(value); } catch {
+    try { return JSON.parse(JSON.stringify(value)); } catch { return {}; }
+  }
+}
+
+// Firestore menolak undefined/function/symbol dan object browser seperti File/Blob.
+// Semua payload dibersihkan menjadi nilai JSON/plain-object yang aman sebelum setDoc().
+function sanitizeFirestoreValue(value, seen = new WeakSet()) {
+  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return undefined;
+  if (value === null) return null;
+  if (typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'bigint') return Number(value);
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
+  if (typeof Blob !== 'undefined' && value instanceof Blob) return undefined;
+  if (typeof File !== 'undefined' && value instanceof File) return undefined;
+  if (Array.isArray(value)) {
+    return value.map(item => sanitizeFirestoreValue(item, seen)).filter(item => item !== undefined);
+  }
+  if (typeof value === 'object') {
+    if (seen.has(value)) return undefined;
+    seen.add(value);
+    const clean = {};
+    for (const [key, item] of Object.entries(value)) {
+      const sanitized = sanitizeFirestoreValue(item, seen);
+      if (sanitized !== undefined) clean[key] = sanitized;
+    }
+    seen.delete(value);
+    return clean;
+  }
+  return undefined;
+}
+
+function sanitizeFirestorePayload(payload) {
+  const clean = sanitizeFirestoreValue(payload);
+  return clean && typeof clean === 'object' && !Array.isArray(clean) ? clean : {};
+}
+
+function safeFirestoreId(id) {
+  const value = String(id ?? '').trim();
+  if (!value) throw new Error('ID dokumen Firestore kosong');
+  if (value.includes('/')) throw new Error('ID dokumen Firestore tidak boleh mengandung garis miring');
+  return value;
+}
+
+function dataUrlExtension(dataUrl, fallback='jpg') {
+  const match = String(dataUrl || '').match(/^data:([^;,]+)[;,]/i);
+  const mime = match?.[1] || '';
+  if (mime.includes('png')) return 'png';
+  if (mime.includes('webp')) return 'webp';
+  if (mime.includes('pdf')) return 'pdf';
+  return fallback;
+}
+
+function readableFirebaseError(error) {
+  const code = String(error?.code || '').replace(/^firestore\//,'').replace(/^storage\//,'').replace(/^auth\//,'');
+  const message = String(error?.message || error || 'Kesalahan Firebase');
+  if (code.includes('permission-denied') || message.toLowerCase().includes('permission')) return 'Firestore menolak akses. Publish Security Rules yang disertakan.';
+  if (code.includes('not-found') || message.toLowerCase().includes('database') && message.toLowerCase().includes('not found')) return 'Cloud Firestore belum dibuat untuk project ini.';
+  if (code.includes('unauthenticated')) return 'Firebase Authentication belum aktif.';
+  if (code.includes('invalid-argument') || message.toLowerCase().includes('invalid argument') || message.toLowerCase().includes('invalid data') || message.toLowerCase().includes('nested arrays')) return 'Firestore menolak struktur data laporan. Struktur foto sudah dinormalisasi; muat ulang aplikasi lalu kirim kembali.';
+  if (code.includes('storage') || message.toLowerCase().includes('storage')) return 'Cloud Storage belum siap atau Storage Rules menolak upload.';
+  return code ? `${code}: ${message}` : message;
+}
+
+function basePayloadForFirestore(type, payload, user) {
+  const copy = sanitizeFirestorePayload(cloneForCloud(payload || {}));
+  copy.ownerUid = copy.ownerUid || user.uid;
+  copy.updatedAt = Date.now();
+
+  // Foto laporan disimpan langsung di Firestore setelah dikompresi ke ukuran aman.
+  // Ini membuat dokumen laporan atomik: metadata dan ketiga foto selalu masuk bersama.
+  if (type === 'found_item' && Array.isArray(copy.photos)) {
+    copy.photos = copy.photos.filter(photo => typeof photo === 'string' && photo.trim());
+  }
+  if (type === 'found_item' && Array.isArray(copy.photoSignatures)) {
+    copy.photoSignatures = copy.photoSignatures.map(encodePhotoSignature).filter(Boolean);
+  }
+  if (type === 'claim' && Array.isArray(copy.evidence)) {
+    copy.evidence = copy.evidence
+      .filter(file => !file?.data || !String(file.data).startsWith('data:'))
+      .map(file => file?.data ? { name:file.name, type:file.type, size:file.size, url:file.url || '' } : file);
+    const item = foundItems.find(x => x.id === copy.itemId);
+    if (item?.ownerUid) copy.itemOwnerUid = item.ownerUid;
+  }
+  return sanitizeFirestorePayload(copy);
+}
+
+async function uploadDataUrlToFirebase(dataUrl, path) {
+  if (!String(dataUrl || '').startsWith('data:')) return dataUrl;
+  const ref = storageRef(firebaseStorage, path);
+  await uploadString(ref, dataUrl, 'data_url');
+  return await getDownloadURL(ref);
+}
+
+async function preparePayloadForCloud(type, id, payload) {
+  const user = await ensureFirebaseUser();
+  if (!user) throw new Error('Firebase Authentication belum aktif');
+  const copy = cloneForCloud(payload || {});
+  copy.ownerUid = copy.ownerUid || user.uid;
+  copy.updatedAt = Date.now();
+
+  if (type === 'claim' && Array.isArray(copy.evidence)) {
+    const evidence = [];
+    for (let i = 0; i < copy.evidence.length; i++) {
+      const file = copy.evidence[i];
+      if (file?.data && String(file.data).startsWith('data:')) {
+        const ext = dataUrlExtension(file.data, (String(file.name||'').split('.').pop() || 'bin'));
+        const url = await uploadDataUrlToFirebase(file.data, `claims/${user.uid}/${id}/evidence-${i+1}.${ext}`);
+        evidence.push({ name:file.name, type:file.type, size:file.size, url });
+      } else evidence.push(file);
+    }
+    copy.evidence = evidence;
+  }
+
+  if (type === 'claim') {
+    const item = foundItems.find(x => x.id === copy.itemId);
+    if (item?.ownerUid) copy.itemOwnerUid = item.ownerUid;
+  }
+  return copy;
+}
+
+function cloudDocRef(type, id, uid) {
+  if (!firestoreDb || typeof doc !== 'function') throw new Error('Cloud Firestore belum siap');
+  const safeId = safeFirestoreId(id);
+  const safeUid = safeFirestoreId(uid);
+  if (type === 'found_item') return doc(firestoreDb, 'found_items', safeId);
+  if (type === 'location') return doc(firestoreDb, 'locations', safeId);
+  if (type === 'claim') return doc(firestoreDb, 'claims', safeId);
+  if (type === 'profile') return doc(firestoreDb, 'users', safeUid);
+  if (type === 'activity') return doc(firestoreDb, 'users', safeUid, 'activities', safeId);
+  if (type === 'notification') return doc(firestoreDb, 'users', safeUid, 'notifications', safeId);
+  if (type === 'moderation') return doc(firestoreDb, 'users', safeUid, 'moderation', safeId);
+  if (type === 'search') return doc(firestoreDb, 'users', safeUid, 'searches', safeId);
+  if (type === 'match_feedback') return doc(firestoreDb, 'users', safeUid, 'match_feedback', safeId);
+  throw new Error(`Tipe cloud tidak dikenal: ${type}`);
+}
+
+async function pushCloudRecord(type, id, payload, options = {}) {
+  if (!navigator.onLine || !firebaseSyncEnabled) {
+    const message = 'Tidak ada koneksi. Data tidak disimpan karena aplikasi menggunakan Firestore-only.';
+    if (!options.silent) try { showToast(message); } catch {}
+    return { ok:false, reason:'offline', message };
+  }
+  const user = await ensureFirebaseUser();
+  if (!user) {
+    const message = 'Firebase Authentication belum siap. Data tidak disimpan.';
+    if (!options.silent) try { showToast(message); } catch {}
+    return { ok:false, reason:'auth', message };
+  }
+  const ref = cloudDocRef(type, id, user.uid);
+  const basePayload = basePayloadForFirestore(type, payload, user);
+  // Gunakan payload plain JSON + timestamp angka. Ini menghindari FieldValue/object SDK
+  // yang dapat memicu FirebaseError invalid-argument pada beberapa WebView/browser.
+  const writePayload = sanitizeFirestorePayload({ ...basePayload, cloudUpdatedAt: Date.now() });
+  try {
+    await setDoc(ref, writePayload, { merge:true });
+    if (options.verify !== false) {
+      const verifySnap = await getDocFromServer(ref);
+      if (!verifySnap.exists()) throw new Error('Write Firestore tidak dapat diverifikasi');
+    }
+    firebaseLastVerifiedWrite = Date.now();
+    firebaseWriteError = '';
+    firebaseStatus = 'Terhubung · Firestore siap';
+    let storageWarning = '';
+    try {
+      if (type === 'claim' && Array.isArray(payload?.evidence)) {
+        const uploadedEvidence = [];
+        for (let i = 0; i < payload.evidence.length; i++) {
+          const file = payload.evidence[i];
+          if (file?.data && String(file.data).startsWith('data:')) {
+            const ext = dataUrlExtension(file.data, (String(file.name||'').split('.').pop() || 'bin'));
+            const url = await uploadDataUrlToFirebase(file.data, `claims/${user.uid}/${id}/evidence-${i+1}.${ext}`);
+            uploadedEvidence.push({ name:file.name, type:file.type, size:file.size, url });
+          } else if (file) uploadedEvidence.push(file);
+        }
+        if (uploadedEvidence.length) {
+          await setDoc(ref, sanitizeFirestorePayload({ evidence: uploadedEvidence, cloudUpdatedAt:Date.now(), updatedAt:Date.now() }), { merge:true });
+          basePayload.evidence = uploadedEvidence;
+        }
+      }
+    } catch (storageError) {
+      storageWarning = readableFirebaseError(storageError);
+      console.error('Upload Firebase Storage gagal; metadata Firestore sudah tersimpan', storageError);
+    }
+    return { ok:true, verified:true, storageWarning, payload:basePayload };
+  } catch (error) {
+    firebaseWriteError = readableFirebaseError(error);
+    firebaseStatus = 'Auth aktif · Firestore gagal';
+    console.error(`Write Firestore gagal (${type}/${id})`, error);
+    if (!options.silent) try { showToast(`Firebase: ${firebaseWriteError}`); } catch {}
+    return { ok:false, error, message:firebaseWriteError };
+  }
+}
+
+async function deleteCloudRecord(type, id) {
+  if (!navigator.onLine || !firebaseSyncEnabled) {
+    showToast('Tidak ada koneksi. Data belum dihapus dari Firestore.');
+    return false;
+  }
+  const user = await ensureFirebaseUser();
+  if (!user) return false;
+  try {
+    await deleteDoc(cloudDocRef(type, id, user.uid));
+    return true;
+  } catch (error) {
+    firebaseWriteError = readableFirebaseError(error);
+    console.error(`Delete Firestore gagal (${type}/${id})`, error);
+    showToast(`Firebase: ${firebaseWriteError}`);
+    return false;
+  }
+}
+
+function docsToArray(snapshot) {
+  return snapshot.docs.map(d => ({ id:d.id, ...d.data() }));
+}
+
+function replaceFromCloud(_current, remote) {
+  const map = new Map();
+  remote.forEach(entry => entry?.id && map.set(entry.id, entry));
+  return [...map.values()].sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+}
+
+function profileFromCloud(profileSnap) {
+  if (!profileSnap?.exists?.()) return { ...PROFILE_DEFAULTS };
+  const remote = profileSnap.data() || {};
+  return {
+    ...PROFILE_DEFAULTS,
+    name: remote.name ?? PROFILE_DEFAULTS.name,
+    email: remote.email ?? PROFILE_DEFAULTS.email,
+    phone: remote.phone ?? PROFILE_DEFAULTS.phone,
+    contactPreference: remote.contactPreference ?? PROFILE_DEFAULTS.contactPreference,
+    hideExactLocation: remote.hideExactLocation ?? PROFILE_DEFAULTS.hideExactLocation,
+    allowContact: remote.allowContact ?? PROFILE_DEFAULTS.allowContact
+  };
+}
+
+async function pullCloudRecords() {
+  if (!navigator.onLine || !firebaseSyncEnabled) { firebaseStatus = 'Offline — Firestore tidak tersedia'; return false; }
+  const user = await ensureFirebaseUser();
+  if (!user) return false;
+  const [foundSnap, locationSnap, ownClaimsSnap, itemClaimsSnap, activitySnap, notificationSnap, moderationSnap, profileSnap, researchSearchSnap, researchFeedbackSnap] = await Promise.all([
+    getDocsFromServer(collection(firestoreDb, 'found_items')),
+    getDocsFromServer(collection(firestoreDb, 'locations')),
+    getDocsFromServer(query(collection(firestoreDb, 'claims'), where('ownerUid','==',user.uid))),
+    getDocsFromServer(query(collection(firestoreDb, 'claims'), where('itemOwnerUid','==',user.uid))),
+    getDocsFromServer(collection(firestoreDb, 'users', user.uid, 'activities')),
+    getDocsFromServer(collection(firestoreDb, 'users', user.uid, 'notifications')),
+    getDocsFromServer(collection(firestoreDb, 'users', user.uid, 'moderation')),
+    getDocFromServer(doc(firestoreDb, 'users', user.uid)),
+    getDocsFromServer(collection(firestoreDb, 'users', user.uid, 'searches')),
+    getDocsFromServer(collection(firestoreDb, 'users', user.uid, 'match_feedback'))
+  ]);
+  foundItems = replaceFromCloud(foundItems, docsToArray(foundSnap));
+  savedLocations = replaceFromCloud(savedLocations, docsToArray(locationSnap));
+  claims = replaceFromCloud(claims, [...docsToArray(ownClaimsSnap), ...docsToArray(itemClaimsSnap)]);
+  activities = replaceFromCloud(activities, docsToArray(activitySnap));
+  notifications = replaceFromCloud(notifications, docsToArray(notificationSnap));
+  moderationLogs = replaceFromCloud(moderationLogs, docsToArray(moderationSnap));
+  researchSearches = replaceFromCloud(researchSearches, docsToArray(researchSearchSnap));
+  researchFeedback = replaceFromCloud(researchFeedback, docsToArray(researchFeedbackSnap));
+  state.matchFeedback = Object.fromEntries(researchFeedback.map(entry => [`${entry.searchId}:${entry.foundItemId}`, Boolean(entry.isCorrectMatch)]));
+  profileSettings = profileFromCloud(profileSnap);
+  state.savedItems = [];
+  runMatchingSearch();
+  firebaseStatus = 'Terhubung · Firestore siap';
+  return true;
+}
+
+async function createActivity(type, status, title, meta, refId = '') {
+  const activity = { id:`ACT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,6)}`, type, status, title, meta, refId, createdAt:Date.now(), updatedAt:Date.now() };
+  const result = await pushCloudRecord('activity', activity.id, activity, { silent:true });
+  if (result.ok) activities.unshift({ ...activity, ownerUid: firebaseUser?.uid || activity.ownerUid });
+  return result.ok ? activity : null;
+}
+
+let notificationPermissionRequestInFlight = false;
+
+function browserNotificationStatus() {
+  if (!("Notification" in window)) return 'unsupported';
+  if (!window.isSecureContext) return 'insecure';
+  return Notification.permission;
+}
+
+async function requestBrowserNotificationPermission({ feedback = true } = {}) {
+  const status = browserNotificationStatus();
+  if (status === 'unsupported') {
+    if (feedback) showToast('Browser ini tidak mendukung notifikasi web.');
+    return 'unsupported';
+  }
+  if (status === 'insecure') {
+    if (feedback) showToast('Buka GetBack AI melalui HTTPS atau localhost untuk mengaktifkan notifikasi.');
+    return 'insecure';
+  }
+  if (Notification.permission === 'granted') {
+    if (feedback) showToast('Notifikasi sudah diizinkan.');
+    return 'granted';
+  }
+  if (Notification.permission === 'denied') {
+    if (feedback) showToast('Notifikasi diblokir. Ubah izin situs GetBack AI melalui pengaturan Chrome.');
+    return 'denied';
+  }
+  if (notificationPermissionRequestInFlight) return Notification.permission;
+  notificationPermissionRequestInFlight = true;
+  try {
+    const permission = await Notification.requestPermission();
+    if (feedback) {
+      showToast(permission === 'granted' ? 'Notifikasi berhasil diaktifkan.' : permission === 'denied' ? 'Izin notifikasi ditolak.' : 'Izin notifikasi belum diberikan.');
+    }
+    return permission;
+  } catch (error) {
+    if (feedback) showToast('Chrome tidak dapat membuka izin notifikasi.');
+    return Notification.permission;
+  } finally {
+    notificationPermissionRequestInFlight = false;
+  }
+}
+
+function requestNotificationPermissionFromUserGesture() {
+  if (browserNotificationStatus() !== 'default' || notificationPermissionRequestInFlight) return;
+  // Chrome hanya mengizinkan permintaan permission yang dipicu interaksi pengguna.
+  void requestBrowserNotificationPermission({ feedback: false });
+}
+
+async function createNotification(category, title, text, action = 'Lihat') {
+  const notification = { id:`NOT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,5)}`, category, icon:category==='Keamanan'?'shield-alert':category==='Klaim'?'hand':'bell', title, text, action, unread:true, time:'Baru saja', createdAt:Date.now(), updatedAt:Date.now() };
+  const result = await pushCloudRecord('notification', notification.id, notification, { silent:true });
+  if (result.ok) notifications.unshift({ ...notification, ownerUid: firebaseUser?.uid || notification.ownerUid });
+  return result.ok ? notification : null;
+}
+
+function getCurrentPosition(options = {}) {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Geolocation tidak didukung'));
+    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy:true, timeout:12000, maximumAge:30000, ...options });
+  });
+}
+
+async function reverseGeocode(lat, lng) {
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`, { headers:{ 'Accept':'application/json' } });
+    if (!response.ok) throw new Error('Reverse geocoding gagal');
+    const data = await response.json();
+    return data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  } catch {
+    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  }
+}
+
+function osmEmbed(lat, lng, zoom = 16) {
+  const delta = zoom >= 16 ? 0.008 : 0.03;
+  const bbox = [lng-delta, lat-delta, lng+delta, lat+delta].map(n=>n.toFixed(6)).join('%2C');
+  const marker = `${Number(lat).toFixed(6)}%2C${Number(lng).toFixed(6)}`;
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${marker}`;
+}
+
+async function useGpsFor(target) {
+  if (state.gpsBusy) return;
+  state.gpsBusy = true;
+  try {
+    const position = await getCurrentPosition();
+    const lat = position.coords.latitude, lng = position.coords.longitude;
+    const label = await reverseGeocode(lat, lng);
+    if (target === 'search') {
+      state.search.lokasi = label; state.search.lat = lat; state.search.lng = lng;
+    } else if (target === 'report') {
+      state.reportData.foundLocation = label; state.reportData.foundLat = lat; state.reportData.foundLng = lng;
+    } else if (target === 'location') {
+      state.locationForm = { ...(state.locationForm||{}), address:label, lat, lng };
+    }
+    render();
+    showToast('Lokasi GPS berhasil digunakan.');
+  } catch (error) {
+    showToast(error?.code === 1 ? 'Izin lokasi ditolak.' : 'Lokasi tidak dapat diperoleh.');
+  } finally {
+    state.gpsBusy = false;
+  }
+}
+
+function normalizeMatchText(value = '') {
+  const synonymGroups = {
+    handphone: 'ponsel', hp: 'ponsel', smartphone: 'ponsel', phone: 'ponsel',
+    wallet: 'dompet', ransel: 'tas', backpack: 'tas', notebook: 'laptop',
+    earbuds: 'earphone', headset: 'earphone', earbud: 'earphone',
+    black: 'hitam', white: 'putih', red: 'merah', blue: 'biru', brown: 'cokelat',
+    coklat: 'cokelat', grey: 'abu', gray: 'abu', 'abu-abu': 'abu'
+  };
+  return String(value)
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(token => synonymGroups[token] || token)
+    .join(' ')
+    .trim();
+}
+
+function textSimilarity(a, b) {
+  const left = normalizeMatchText(a);
+  const right = normalizeMatchText(b);
+  if (!left || !right) return 0;
+  if (left === right) return 1;
+  if (left.includes(right) || right.includes(left)) return 0.9;
+  const A = new Set(left.split(' '));
+  const B = new Set(right.split(' '));
+  const intersection = [...A].filter(token => B.has(token)).length;
+  const union = new Set([...A, ...B]).size;
+  const jaccard = union ? intersection / union : 0;
+  const coverage = Math.max(intersection / A.size, intersection / B.size);
+  return Math.min(1, jaccard * 0.55 + coverage * 0.45);
+}
+
+function parseClockMinutes(value = '') {
+  const match = String(value).match(/(\d{1,2})[.:](\d{2})/);
+  if (!match) return null;
+  const hour = Math.max(0, Math.min(23, Number(match[1])));
+  const minute = Math.max(0, Math.min(59, Number(match[2])));
+  return hour * 60 + minute;
+}
+
+function timeSimilarity(searchRange, foundTime) {
+  if (!searchRange || !foundTime) return 0;
+  const matches = [...String(searchRange).matchAll(/(\d{1,2})[.:](\d{2})/g)];
+  const found = parseClockMinutes(foundTime);
+  if (!matches.length || found === null) return textSimilarity(searchRange, foundTime);
+  const start = Number(matches[0][1]) * 60 + Number(matches[0][2]);
+  const end = matches[1] ? Number(matches[1][1]) * 60 + Number(matches[1][2]) : start;
+  const low = Math.min(start, end), high = Math.max(start, end);
+  if (found >= low && found <= high) return 1;
+  const distance = Math.min(Math.abs(found - low), Math.abs(found - high));
+  if (distance <= 60) return 0.75;
+  if (distance <= 180) return 0.45;
+  return 0.15;
+}
+
+function categoryIcon(category = '') {
+  const c = normalizeMatchText(category);
+  if (c.includes('dompet')) return 'wallet';
+  if (c.includes('elektronik')) return 'watch';
+  if (c.includes('tas')) return 'bag';
+  if (c.includes('kunci')) return 'key';
+  if (c.includes('dokumen')) return 'file';
+  return 'bag';
+}
+
+
+function distanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = value => value * Math.PI / 180;
+  const R = 6371;
+  const dLat = toRad(lat2-lat1), dLng = toRad(lng2-lng1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function locationSimilarity(found, query) {
+  const hasGps = Number.isFinite(Number(query.lat)) && Number.isFinite(Number(query.lng)) && Number.isFinite(Number(found.lat)) && Number.isFinite(Number(found.lng));
+  if (hasGps) {
+    const km = distanceKm(Number(query.lat),Number(query.lng),Number(found.lat),Number(found.lng));
+    if (km <= 0.5) return 1;
+    if (km <= 1) return 0.95;
+    if (km <= 3) return 0.85;
+    if (km <= 10) return 0.65;
+    if (km <= 30) return 0.4;
+    return 0.1;
+  }
+  return textSimilarity(query.lokasi, found.location);
+}
+
+function scorePercent(value) {
+  return Math.max(0, Math.min(100, Math.round((Number(value) || 0) * 100)));
+}
+
+function dateSimilarity(searchDate, foundDate) {
+  if (!searchDate || !foundDate) return 0;
+  const lost = new Date(`${searchDate}T00:00:00`);
+  const found = new Date(`${foundDate}T00:00:00`);
+  if (Number.isNaN(lost.getTime()) || Number.isNaN(found.getTime())) return textSimilarity(searchDate, foundDate);
+  const diffDays = (found - lost) / 86400000;
+  if (diffDays < -0.25) return 0;
+  if (diffDays <= 1) return 1;
+  if (diffDays <= 3) return 0.85;
+  if (diffDays <= 7) return 0.65;
+  if (diffDays <= 30) return 0.35;
+  return 0.1;
+}
+
+function calculateMatchBreakdown(found, query) {
+  const rawScores = {
+    name: String(query.nama || '').trim() ? textSimilarity(query.nama, found.name) : null,
+    category: String(query.kategori || '').trim() ? textSimilarity(query.kategori, found.category) : null,
+    color: String(query.warna || '').trim() ? textSimilarity(query.warna, found.color) : null,
+    brand: String(query.merek || '').trim() ? textSimilarity(query.merek, found.brand) : null,
+    description: String(query.deskripsi || '').trim() ? textSimilarity(query.deskripsi, `${found.description || ''} ${found.name || ''}`) : null,
+    location: String(query.lokasi || '').trim() ? locationSimilarity(found, query) : null,
+    date: String(query.tanggal || '').trim() ? dateSimilarity(query.tanggal, found.rawDate || '') : null,
+    time: String(query.waktu || '').trim() ? timeSimilarity(query.waktu, found.time) : null,
+    image: query.photoSignature ? visualSimilarity(query.photoSignature, found.photoSignatures) : null
+  };
+
+  const weights = { name:20, category:20, color:12, brand:8, description:12, location:10, date:5, time:5, image:20 };
+  const active = Object.entries(rawScores).filter(([,score]) => score !== null);
+  const totalWeight = active.reduce((sum,[key]) => sum + weights[key], 0) || 1;
+  const multimodal = active.reduce((sum,[key,score]) => sum + weights[key] * score, 0) / totalWeight;
+
+  const weightedBaseline = (keys) => {
+    const list = keys.filter(key => rawScores[key] !== null);
+    if (!list.length) return null;
+    const total = list.reduce((sum,key) => sum + weights[key], 0) || 1;
+    return list.reduce((sum,key) => sum + weights[key] * rawScores[key], 0) / total;
+  };
+
+  const components = Object.fromEntries(Object.entries(rawScores).map(([key,value]) => [key, value === null ? null : scorePercent(value)]));
+  const baselines = {
+    metadataOnly: weightedBaseline(['category','color','brand','location','date','time']),
+    textOnly: weightedBaseline(['name','description']),
+    imageOnly: rawScores.image,
+    multimodal
+  };
+  Object.keys(baselines).forEach(key => { if (baselines[key] !== null) baselines[key] = scorePercent(baselines[key]); });
+
+  return {
+    finalScore: scorePercent(multimodal),
+    components,
+    baselines,
+    weightsUsed: Object.fromEntries(active.map(([key]) => [key, weights[key]])),
+    modelVersion: MATCH_MODEL_VERSION
+  };
+}
+
+function calculateMatch(found, query) {
+  return calculateMatchBreakdown(found, query).finalScore;
+}
+
+const MIN_MATCH_SCORE = 50;
+
+function runMatchingSearch() {
+  const query = { ...state.search, photoSignature: state.searchPhotoSignature };
+  items = foundItems
+    .filter(item => item && item.status === 'Aktif')
+    .map(item => {
+      const breakdown = calculateMatchBreakdown(item, query);
+      return { ...item, match:breakdown.finalScore, matchBreakdown:breakdown };
+    })
+    .filter(item => item.match >= MIN_MATCH_SCORE)
+    .sort((a, b) => b.match - a.match || (b.createdAt || 0) - (a.createdAt || 0))
+    .map((item,index) => ({ ...item, rank:index+1 }));
+  return items;
+}
+
+function createSearchId() {
+  return `SEARCH-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+}
+
+async function saveResearchSearch(searchId, latencyMs) {
+  if (!state.searchResearchConsent || !searchId) return false;
+  const queryPayload = sanitizeFirestorePayload({
+    nama:state.search.nama,
+    kategori:state.search.kategori,
+    warna:state.search.warna,
+    merek:state.search.merek,
+    deskripsi:state.search.deskripsi,
+    lokasi:state.search.lokasi,
+    tanggal:state.search.tanggal,
+    waktu:state.search.waktu,
+    hasPhoto:Boolean(state.searchPhotoSignature),
+    hasGps:Number.isFinite(Number(state.search.lat)) && Number.isFinite(Number(state.search.lng))
+  });
+  const results = items.slice(0,20).map(item => ({
+    foundItemId:item.id,
+    rank:item.rank,
+    finalScore:item.match,
+    components:item.matchBreakdown?.components || {},
+    baselines:item.matchBreakdown?.baselines || {},
+    modelVersion:MATCH_MODEL_VERSION
+  }));
+  const record = {
+    id:searchId,
+    consent:true,
+    query:queryPayload,
+    resultCount:items.length,
+    results,
+    latencyMs:Math.max(0,Math.round(latencyMs || 0)),
+    modelVersion:MATCH_MODEL_VERSION,
+    createdAt:Date.now()
+  };
+  const cloud = await pushCloudRecord('search', searchId, record, { silent:true, verify:false });
+  if (cloud.ok) researchSearches.unshift({ ...record, ownerUid:firebaseUser?.uid || '' });
+  return cloud.ok;
+}
+
+async function saveMatchFeedback(item, isCorrectMatch) {
+  if (!state.searchResearchConsent || !state.currentSearchId || !item) return false;
+  const key = `${state.currentSearchId}:${item.id}`;
+  const feedback = {
+    id:`FB-${state.currentSearchId}-${item.id}`,
+    searchId:state.currentSearchId,
+    foundItemId:item.id,
+    rank:Number(item.rank)||null,
+    finalScore:Number(item.match)||0,
+    isCorrectMatch:Boolean(isCorrectMatch),
+    modelVersion:item.matchBreakdown?.modelVersion || MATCH_MODEL_VERSION,
+    createdAt:Date.now()
+  };
+  const cloud = await pushCloudRecord('match_feedback', feedback.id, feedback, { silent:true, verify:false });
+  if (!cloud.ok) return false;
+  state.matchFeedback[key] = Boolean(isCorrectMatch);
+  researchFeedback = researchFeedback.filter(x => x.id !== feedback.id);
+  researchFeedback.unshift({ ...feedback, ownerUid:firebaseUser?.uid || '' });
+  return true;
+}
+
+function formatReportDate(value) {
+  if (!value) return '-';
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+
+function compressImageFile(file, maxDimension = 900, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = reject;
+      image.onload = () => {
+        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+        const width = Math.max(1, Math.round(image.width * scale));
+        const height = Math.max(1, Math.round(image.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.drawImage(image, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+
+
+function dataUrlApproxBytes(dataUrl) {
+  const value = String(dataUrl || '');
+  const comma = value.indexOf(',');
+  if (comma < 0) return new Blob([value]).size;
+  const base64 = value.slice(comma + 1);
+  const padding = (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
+  return Math.max(0, Math.floor(base64.length * 3 / 4) - padding);
+}
+
+function recompressDataUrl(dataUrl, { maxBytes = 90000, startDimension = 480, startQuality = 0.58 } = {}) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onerror = () => reject(new Error('Foto tidak dapat dibaca'));
+    image.onload = () => {
+      let dimension = startDimension;
+      let quality = startQuality;
+      let result = '';
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const scale = Math.min(1, dimension / Math.max(image.width, image.height));
+        const width = Math.max(1, Math.round(image.width * scale));
+        const height = Math.max(1, Math.round(image.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { alpha:false });
+        ctx.drawImage(image, 0, 0, width, height);
+        result = canvas.toDataURL('image/jpeg', quality);
+        if (dataUrlApproxBytes(result) <= maxBytes) break;
+        dimension = Math.max(240, Math.round(dimension * 0.82));
+        quality = Math.max(0.32, quality - 0.06);
+      }
+      if (!result || dataUrlApproxBytes(result) > maxBytes * 1.2) {
+        reject(new Error('Foto terlalu besar untuk Firestore'));
+        return;
+      }
+      resolve(result);
+    };
+    image.src = dataUrl;
+  });
+}
+
+async function prepareReportPhotosForFirestore(photos) {
+  const source = (photos || []).filter(Boolean);
+  if (source.length < 3) throw new Error('Tiga foto wajib diisi');
+  const compact = [];
+  for (const photo of source.slice(0, 3)) {
+    if (!String(photo).startsWith('data:')) {
+      compact.push(String(photo));
+      continue;
+    }
+    compact.push(await recompressDataUrl(photo, { maxBytes:90000, startDimension:480, startQuality:0.58 }));
+  }
+  const totalBytes = compact.reduce((sum, photo) => sum + (String(photo).startsWith('data:') ? dataUrlApproxBytes(photo) : 0), 0);
+  if (totalBytes > 300000) throw new Error('Total ukuran foto terlalu besar untuk Firestore');
+  return compact;
+}
+
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareClaimFile(file) {
+  if (!file) return null;
+  if (file.size > 2.5 * 1024 * 1024) throw new Error('File terlalu besar');
+  const data = file.type.startsWith('image/') ? await compressImageFile(file, 1000, 0.68) : await fileToDataUrl(file);
+  return { name:file.name, type:file.type || 'application/octet-stream', size:file.size, data };
+}
+
+function imageSignatureFromDataUrl(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onerror = reject;
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 8; canvas.height = 8;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0, 8, 8);
+      const pixels = ctx.getImageData(0, 0, 8, 8).data;
+      const signature = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        signature.push(
+          Math.round(pixels[i] / 16),
+          Math.round(pixels[i + 1] / 16),
+          Math.round(pixels[i + 2] / 16)
+        );
+      }
+      resolve(signature);
+    };
+    image.src = dataUrl;
+  });
+}
+
+function encodePhotoSignature(signature) {
+  if (typeof signature === 'string') return signature;
+  if (!Array.isArray(signature)) return '';
+  return signature.map(value => Number.isFinite(Number(value)) ? Math.round(Number(value)) : 0).join(',');
+}
+
+function decodePhotoSignature(signature) {
+  if (Array.isArray(signature)) return signature.map(Number).filter(Number.isFinite);
+  if (signature && typeof signature === 'object' && Array.isArray(signature.values)) {
+    return signature.values.map(Number).filter(Number.isFinite);
+  }
+  if (typeof signature !== 'string' || !signature.trim()) return [];
+  return signature.split(',').map(value => Number(value)).filter(Number.isFinite);
+}
+
+function visualSimilarity(searchSignature, foundSignatures = []) {
+  if (!Array.isArray(searchSignature) || !searchSignature.length) return 0;
+  let best = 0;
+  for (const storedSignature of foundSignatures || []) {
+    const signature = decodePhotoSignature(storedSignature);
+    if (!signature.length || signature.length !== searchSignature.length) continue;
+    let diff = 0;
+    for (let i = 0; i < signature.length; i++) diff += Math.abs(searchSignature[i] - signature[i]);
+    const similarity = 1 - diff / (signature.length * 15);
+    best = Math.max(best, Math.max(0, Math.min(1, similarity)));
+  }
+  return best;
+}
+
+function createFoundItemFromReport() {
+  const d = state.reportData;
+  const id = `GBF-${Date.now().toString(36).toUpperCase()}`;
+  return {
+    id,
+    name: String(d.name || '').trim(),
+    category: String(d.category || '').trim(),
+    color: String(d.color || '').trim(),
+    brand: String(d.brand || '').trim(),
+    description: String(d.description || '').trim(),
+    location: String(d.foundLocation || '').trim(),
+    date: formatReportDate(d.foundDate),
+    rawDate: d.foundDate || '',
+    time: d.foundTime || '',
+    storageMethod: d.storageMethod || '',
+    storageLocation: d.storageLocation || '',
+    custodyType: /^Satpam (timur|barat)$/i.test(String(d.storageMethod || '').trim()) ? 'satpam' : 'reporter',
+    satpamStation: /^Satpam timur$/i.test(String(d.storageMethod || '').trim()) ? 'timur' : (/^Satpam barat$/i.test(String(d.storageMethod || '').trim()) ? 'barat' : ''),
+    finderName: d.finderName || '',
+    finderWhatsapp: String(d.finderWhatsapp || '').trim(),
+    lat: Number.isFinite(Number(d.foundLat)) ? Number(d.foundLat) : null,
+    lng: Number.isFinite(Number(d.foundLng)) ? Number(d.foundLng) : null,
+    photos: state.reportPhotos.filter(Boolean),
+    // Firestore tidak mendukung array yang berisi array lain. Simpan setiap signature sebagai string CSV.
+    photoSignatures: state.reportPhotoSignatures.filter(Boolean).map(encodePhotoSignature).filter(Boolean),
+    icon: categoryIcon(d.category),
+    status: 'Aktif',
+    createdAt: Date.now(),
+    match: 0
+  };
+}
+
+async function saveCurrentReport() {
+  const validation = validateCompleteReport();
+  if (!validation.valid) return { item:null, cloud:{ ok:false, message:`Lengkapi ${validation.missing.join(', ')}.` } };
+  if (!navigator.onLine) return { item:null, cloud:{ ok:false, message:'Laporan belum dapat dikirim. Coba lagi saat online.' } };
+  const item = createFoundItemFromReport();
+  try {
+    // Tiga foto dibuat cukup kecil agar metadata + foto dapat ditulis sebagai satu dokumen Firestore.
+    // Jika foto gagal diproses, jangan membuat dokumen laporan setengah jadi.
+    item.photos = await prepareReportPhotosForFirestore(state.reportPhotos);
+  } catch (error) {
+    return { item:null, cloud:{ ok:false, message:error?.message || 'Foto laporan gagal diproses.' } };
+  }
+  const cloud = await pushCloudRecord('found_item', item.id, item, { verify:false });
+  if (!cloud.ok) return { item:null, cloud };
+  const memoryItem = { ...item, ownerUid:firebaseUser?.uid || item.ownerUid };
+  if (Array.isArray(cloud.payload?.photos) && cloud.payload.photos.length) memoryItem.photos = cloud.payload.photos;
+  foundItems.unshift(memoryItem);
+  // Proses pendukung tidak boleh menahan pengguna di halaman Konfirmasi.
+  void createActivity('Laporan','Aktif',item.name,`Ditemukan di ${item.location} · ${item.date}`,item.id);
+  void createNotification('Sistem','Laporan temuan tersimpan',`${item.name} sudah masuk ke basis data pencarian.`,'Lihat laporan');
+  return { item:memoryItem, cloud };
+}
+
+const banners = [
+  { icon: 'shield-check', title: 'Verifikasi sebelum menyerahkan barang', text: 'Jangan menyerahkan barang hanya berdasarkan foto. Gunakan pertanyaan kepemilikan yang tidak terlihat publik.', action: 'Pelajari Cara Aman' },
+  { icon: 'map-pinned', title: 'Gunakan lokasi penitipan resmi', text: 'Pilih titik penitipan yang ramai, tercatat, dan mudah diakses kedua pihak.', action: 'Lihat Lokasi' },
+];
+
+
+const ICON_ALIASES = {
+  'search-check':'search','scan-search':'search','package-search':'search',
+  'badge-check':'check','check-circle-2':'check','user-round-check':'check',
+  'badge-credit-card':'card','wallet-cards':'wallet','briefcase-business':'bag',
+  'package-plus':'bag','backpack':'bag','cup-soda':'cup','key-round':'key',
+  'clock-3':'clock','map-pinned':'map','map-pin-house':'map','map-pin':'map',
+  'messages-square':'message','contact-round':'user','user-round':'user','user-pen':'user',
+  'list-checks':'list','list-filter':'filter','sliders-horizontal':'filter','settings-2':'filter',
+  'shield-check':'shield','shield-alert':'shield','lock-keyhole':'lock','eye-off':'eye-off',
+  'file-plus-2':'file','receipt-text':'file','heart-handshake':'hand','handshake':'hand',
+  'wand-sparkles':'sparkles','grid-2x2':'grid','loader-circle':'loader',
+  'bookmark-check':'bookmark','share-2':'share','circle-help':'help','chart-no-axes-combined':'list',
+  'arrow-left':'arrow-left','arrow-right':'arrow-right','chevron-right':'chevron-right'
+};
+
+const ICON_SHAPES = {
+  circle: '<circle cx="12" cy="12" r="9"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/>',
+  home: '<path d="m3 11 9-7 9 7"/><path d="M5.5 10.5V21h13V10.5"/><path d="M9.5 21v-6h5v6"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+  bot: '<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M9 12h.01M15 12h.01M8 16h8M12 7V4M9 4h6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 8"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.5 2.5 0 1 1 3.5 2.3c-.9.4-1.3 1-1.3 1.7M12 17h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 5 5"/>',
+  camera: '<path d="M5 7h3l1.5-2h5L16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+  bag: '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  wallet: '<path d="M4 6h14a2 2 0 0 1 2 2v10H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="M15 11h7v4h-7a2 2 0 0 1 0-4Z"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  map: '<path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+  message: '<path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12h3M4 18h3"/>',
+  history: '<path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v5l3 2"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  shield: '<path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+  'eye-off': '<path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8M9.5 5.4A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a16 16 0 0 1-3 4M6.3 6.3C4.2 7.8 3 10 3 12c0 0 3.5 7 9 7 1 0 2-.2 2.9-.5"/>',
+  file: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  flag: '<path d="M5 21V4M5 5h12l-2 4 2 4H5"/>',
+  hand: '<path d="M7 12V8a1.5 1.5 0 0 1 3 0v3-5a1.5 1.5 0 0 1 3 0v5-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5c0 4-3 6-7 6h-1c-2 0-3.5-.8-5-2.5L3.5 16A1.8 1.8 0 0 1 6 13.5L7 14"/>',
+  sparkles: '<path d="m12 3 1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3ZM5 14l.8 2.2L8 17l-2.2.8L5 20l-.8-2.2L2 17l2.2-.8L5 14ZM19 13l.7 1.8 1.8.7-1.8.7L19 18l-.7-1.8-1.8-.7 1.8-.7L19 13Z"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+  bookmark: '<path d="M6 4h12v17l-6-4-6 4V4Z"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  send: '<path d="m3 3 18 9-18 9 4-9-4-9Z"/><path d="M7 12h14"/>',
+  'arrow-left': '<path d="m15 18-6-6 6-6M9 12h11"/>',
+  'arrow-right': '<path d="m9 6 6 6-6 6M4 12h11"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l2 2M17 6l2 2"/>',
+  cup: '<path d="M6 4h11l-1 14H7L6 4Z"/><path d="M17 7h2a2 2 0 0 1 0 4h-2M9 2v2M13 2v2"/>',
+  watch: '<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 9v3l2 1"/>',
+  inbox: '<path d="M4 5h16v14H4V5Z"/><path d="M4 14h5l2 3h2l2-3h5"/>',
+  loader: '<path d="M21 12a9 9 0 1 1-3-6.7"/>',
+  chrome: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M4.2 8h8M10.5 21l4-7M19.8 8l-4 7"/>'
+};
+
+const ICON_FILLED_SHAPES = {
+  // The filled artwork reuses the outline icon's exact anchor geometry and
+  // stroke envelope. This means the active fill fully covers the original
+  // border instead of leaving a thin muted outline visible around it.
+  // Home fills the door outline together with the house body, while only
+  // the inner doorway remains a true cut-out when the nav item is active.
+  home: '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 4 3 11l2.5 1.944V21h13v-8.056L21 11 12 4Zm-1.55 11.95h3.1v6h-3.1v-6Z"/><path d="m3 11 9-7 9 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V21h13V10.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  search: '<circle cx="11" cy="11" r="6.5" fill="currentColor" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  bag: '<path d="M5 8h14l-1 12H6L5 8Z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+
+function icon(name, size = 20, filled = false) {
+  const resolved = ICON_ALIASES[name] || name;
+  if (filled && ICON_FILLED_SHAPES[resolved]) {
+    return `<svg class="ui-icon ui-icon-filled" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">${ICON_FILLED_SHAPES[resolved]}</svg>`;
+  }
+  const shape = ICON_SHAPES[resolved] || ICON_SHAPES.circle;
+  return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+}
+
+function refreshIcons() {}
+
+
+function setView(view, options = {}) {
+  const previousView = state.view;
+  const mainNavViews = ['home', 'search', 'report'];
+  const previousNavIndex = mainNavViews.indexOf(previousView);
+  const nextNavIndex = mainNavViews.indexOf(view);
+  if (previousNavIndex >= 0 && nextNavIndex >= 0 && previousNavIndex !== nextNavIndex) {
+    pendingBottomNavSlide = { from: previousNavIndex, to: nextNavIndex };
+  }
+  if (previousView !== view && !options.noHistory) state.history.push(previousView);
+  state.view = view;
+  state.modal = null;
+
+  // Beri Detail Barang entry browser-history sendiri agar tombol/gesture Back perangkat
+  // menghasilkan perilaku yang sama dengan tombol Kembali di UI.
+  if (view === 'detail' && previousView !== 'detail' && !options.fromBrowserHistory) {
+    try { window.history.pushState({ getbackDetail: true }, ''); } catch {}
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function goBack(options = {}) {
+  // Jika Detail dibuka lewat entry history internal, gunakan browser back agar
+  // tombol Kembali, Android Back, dan swipe-back tetap sinkron.
+  if (state.view === 'detail' && !options.fromBrowserHistory && window.history.state?.getbackDetail) {
+    try { window.history.back(); return; } catch {}
+  }
+  const previous = state.history.pop() || 'home';
+  state.view = previous;
+  state.modal = null;
+  render();
+  requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+}
+
+window.addEventListener('popstate', () => {
+  if (state.view === 'detail') goBack({ fromBrowserHistory: true });
+});
+
+function renderAndScrollTop() {
+  render();
+  requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+}
+
+function showToast(message) {
+  state.toast = message;
+  render();
+  setTimeout(() => {
+    if (state.toast === message) {
+      state.toast = '';
+      render();
+    }
+  }, 2200);
+}
+
+let pendingBottomNavSlide = null;
+
+function setupBottomNavSlider() {
+  const nav = document.querySelector('.bottom-nav-inner');
+  const indicator = nav?.querySelector('.bottom-nav-indicator');
+  const fillLayer = nav?.querySelector('.bottom-nav-fill-layer');
+  const controls = nav ? [...nav.querySelectorAll('.bottom-nav-item')] : [];
+  if (!nav || !indicator || !fillLayer || controls.length !== 3) {
+    pendingBottomNavSlide = null;
+    return;
+  }
+
+  const currentIndex = Math.max(0, Math.min(2, Number(indicator.dataset.navIndex || 0)));
+  const slide = pendingBottomNavSlide;
+  pendingBottomNavSlide = null;
+
+  const geometry = (index) => {
+    const item = controls[Math.max(0, Math.min(2, index))];
+    const left = item.offsetLeft;
+    const width = item.offsetWidth;
+    const rightInset = Math.max(0, nav.clientWidth - left - width);
+    return { left, width, rightInset };
+  };
+
+  const applyPosition = (index) => {
+    const g = geometry(index);
+    indicator.style.left = `${g.left}px`;
+    indicator.style.width = `${g.width}px`;
+    indicator.style.transform = 'none';
+    const clip = `inset(0 ${g.rightInset}px 0 ${g.left}px round 16px)`;
+    fillLayer.style.clipPath = clip;
+    fillLayer.style.webkitClipPath = clip;
+  };
+
+  const setTransitions = (enabled) => {
+    indicator.style.transition = enabled
+      ? 'left .32s cubic-bezier(.22,.82,.28,1), width .32s cubic-bezier(.22,.82,.28,1)'
+      : 'none';
+    fillLayer.style.transition = enabled
+      ? 'clip-path .32s cubic-bezier(.22,.82,.28,1), -webkit-clip-path .32s cubic-bezier(.22,.82,.28,1)'
+      : 'none';
+  };
+
+  if (!slide || slide.from === slide.to) {
+    setTransitions(false);
+    applyPosition(currentIndex);
+    requestAnimationFrame(() => setTransitions(true));
+    return;
+  }
+
+  setTransitions(false);
+  applyPosition(slide.from);
+  void indicator.offsetWidth;
+
+  requestAnimationFrame(() => {
+    setTransitions(true);
+    applyPosition(slide.to);
+  });
+}
+
+function bottomNavbar() {
+  const navItems = [
+    ['home', 'Beranda', 'home'],
+    ['search', 'Cari Barang', 'search'],
+    ['report', 'Lapor Temuan', 'package-plus']
+  ];
+  const activeIndex = Math.max(0, navItems.findIndex(([view]) => view === state.view));
+  const fillItems = navItems.map(([,label,navIcon]) => `<span class="bottom-nav-fill-item" aria-hidden="true"><span>${icon(navIcon,22,true)}</span><span class="bottom-nav-label">${label}</span></span>`).join('');
+  const controls = navItems.map(([view,label,navIcon]) => {
+    const active = state.view === view;
+    return `<button type="button" class="bottom-nav-item ${active?'active':''}" data-view="${view}" ${active?'aria-current="page"':''}><span aria-hidden="true">${icon(navIcon,22,false)}</span><span class="bottom-nav-label">${label}</span></button>`;
+  }).join('');
+  return `<nav class="bottom-navbar" aria-label="Navigasi utama"><div class="bottom-nav-inner"><span class="bottom-nav-indicator" data-nav-index="${activeIndex}" aria-hidden="true"></span><span class="bottom-nav-fill-layer" aria-hidden="true">${fillItems}</span>${controls}</div></nav>`;
+}
+
+function layout(content, title = '', options = {}) {
+  const needsTopbar = state.view !== 'home';
+  const showBack = Boolean(options.back);
+  return `
+    <div class="app-shell">
+      <div class="main-area">
+        ${needsTopbar ? `
+          <header class="topbar">
+            <div class="topbar-title">${showBack ? `<button type="button" class="icon-btn topbar-back-btn" data-action="back" aria-label="Kembali">${icon('arrow-left',19)}</button>` : ''}<span class="topbar-title-text">${title}</span></div>
+          </header>
+        ` : ''}
+        <main class="content-shell">${content}</main>
+      </div>
+      ${bottomNavbar()}
+      ${state.assistantOpen ? assistantSheet() : ''}
+      ${state.modal ? genericSheet(state.modal) : ''}
+      ${state.toast ? `<div class="toast" role="status">${state.toast}</div>` : ''}
+    </div>
+  `;
+}
+
+function getRealtimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 4 && hour < 11) return 'Selamat pagi';
+  if (hour >= 11 && hour < 15) return 'Selamat siang';
+  if (hour >= 15 && hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
+
+let greetingTimer = null;
+function setupRealtimeGreeting() {
+  const updateGreeting = () => {
+    document.querySelectorAll('[data-realtime-greeting]').forEach((element) => {
+      element.textContent = getRealtimeGreeting();
+    });
+  };
+  updateGreeting();
+  clearInterval(greetingTimer);
+  greetingTimer = window.setInterval(updateGreeting, 30000);
+}
+
+const ITEM_CATEGORIES = [
+  'Buku & Alat Tulis',
+  'Kartu Pelajar & Dokumen',
+  'Elektronik',
+  'Tas & Pouch',
+  'Dompet & Uang',
+  'Kunci',
+  'Botol Minum & Kotak Bekal',
+  'Seragam & Pakaian',
+  'Sepatu & Sandal',
+  'Kacamata',
+  'Jam & Aksesori',
+  'Peralatan Olahraga',
+  'Peralatan Praktikum',
+  'Alat Musik',
+  'Payung & Jas Hujan',
+  'Mainan & Koleksi',
+  'Lainnya'
+];
+
+function categoryOptions(selected = '') {
+  return ITEM_CATEGORIES.map(option => `<option value="${escapeHTML(option)}" ${selected===option?'selected':''}>${escapeHTML(option)}</option>`).join('');
+}
+
+function isHomeContinueValid() {
+  return Boolean(String(state.search.nama || '').trim() && String(state.search.kategori || '').trim());
+}
+
+function updateHomeContinueButtonState() {
+  const button = document.querySelector('[data-action="continue-search"]');
+  if (button) button.disabled = !isHomeContinueValid();
+}
+
+function isSatpamCustody(item) {
+  if (!item) return false;
+  if (item.custodyType === 'satpam') return true;
+  const label = String(item.storageMethod || item.storageLocation || '').trim().toLowerCase();
+  return label === 'satpam timur' || label === 'satpam barat';
+}
+
+function ownedFoundItems() {
+  return foundItems
+    .filter(item => item && item.status !== 'Dihapus' && isSatpamCustody(item))
+    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+}
+
+function ownedFoundItemCard(item) {
+  const photos = Array.isArray(item.photos) ? item.photos.filter(Boolean) : [];
+  const visual = photos[0]
+    ? `<img src="${photos[0]}" alt="Foto ${escapeHTML(item.name)}" style="width:100%;height:100%;object-fit:cover">`
+    : icon(item.icon || categoryIcon(item.category), 34);
+  const taken = item.status === 'Sudah diambil';
+  return `<article class="my-found-card">
+    <div class="item-image">${visual}</div>
+    <div>
+      <div class="my-found-status ${taken?'taken':'active'}">${escapeHTML(taken?'Sudah diambil':'Ditemukan')}</div>
+      <h3 class="item-title" style="margin-top:8px">${escapeHTML(item.name || 'Barang temuan')}</h3>
+      <div class="item-meta">${escapeHTML(item.category || '-')} · ${escapeHTML(item.color || '-')}<br>${escapeHTML(item.location || '-')}<br>${escapeHTML(item.date || '-')}</div>
+      <div class="item-footer"><span></span><button type="button" class="btn btn-secondary btn-sm" data-owned-detail="${escapeHTML(item.id)}">Lihat</button></div>
+    </div>
+  </article>`;
+}
+
+function homePage() {
+  const ownItems = ownedFoundItems();
+  return layout(`
+    <div class="page">
+      <section class="hero">
+        <div class="hero-row">
+          <div><p class="greeting" data-realtime-greeting></p></div>
+        </div>
+        <div class="hero-meta"></div>
+      </section>
+
+      <section class="search-card">
+        <h2 class="search-card-title">Sedang mencari barang?</h2>
+        <div class="form-grid">
+          <div class="field"><label for="home-name">Nama barang</label><input id="home-name" class="field-control" data-bind="search.nama" value="${escapeHTML(state.search.nama)}" autocomplete="off" placeholder="Contoh: Botol minum biru dengan stiker nama" /></div>
+          <div class="field"><label for="home-category">Kategori barang</label><select id="home-category" class="field-control" data-bind="search.kategori"><option value="" disabled ${!state.search.kategori?'selected':''}>Pilih kategori barang</option>${categoryOptions(state.search.kategori)}</select></div>
+        </div>
+        <button class="btn btn-primary btn-block home-continue-btn" data-action="continue-search" ${isHomeContinueValid() ? '' : 'disabled'}>Lanjutkan ${icon('arrow-right',18)}</button>
+      </section>
+
+      <section class="my-found-section" aria-labelledby="my-found-title">
+        <div class="section-head"><div><h2 class="section-title" id="my-found-title">Barang yang ditemukan</h2></div></div>
+        ${ownItems.length
+          ? `<div class="my-found-list">${ownItems.map(ownedFoundItemCard).join('')}</div>`
+          : `<div class="my-found-empty"><div class="my-found-empty-icon">${icon('inbox',28)}</div><h3>Belum ada barang yang ditemukan</h3><p>Barang yang dilaporkan akan muncul di sini.</p></div>`}
+      </section>
+    </div>
+  `);
+}
+
+function serviceButton(view, label, serviceIcon) {
+  return `<button type="button" class="service-item" data-view="${view}"><span class="service-icon">${icon(serviceIcon, 24)}</span><span class="service-label">${label}</span></button>`;
+}
+
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','\"':'&quot;'}[char] || char));
+}
+
+function itemCard(item) {
+  const badgeClass = item.match >= 80 ? 'badge-high' : item.match >= 60 ? 'badge-medium' : 'badge-low';
+  const visual = item.photos?.[0] ? `<img src="${item.photos[0]}" alt="Foto ${escapeHTML(item.name)}" style="width:100%;height:100%;object-fit:cover">` : icon(item.icon, 34);
+  return `
+    <article class="item-card">
+      <div class="item-image">${visual}</div>
+      <div>
+        <h3 class="item-title">${escapeHTML(item.name)}</h3>
+        <div class="item-meta">${escapeHTML(item.category)} · ${escapeHTML(item.color)}<br>Ditemukan: ${escapeHTML(item.location)}<br>${escapeHTML(item.date)}</div>
+        <div class="item-footer"><span class="badge ${badgeClass}">${item.match}% cocok</span><button class="btn btn-secondary btn-sm" data-detail="${item.id}">Lihat</button></div>
+      </div>
+    </article>
+  `;
+}
+
+function searchPage() {
+  const steps = ['Informasi dasar','Foto dan ciri','Lokasi dan waktu','Konfirmasi'];
+  return layout(`
+    <div class="page page-inner workflow-page">
+      <div class="page-grid workflow-grid">
+        <section class="page-card workflow-card">
+          ${stepper(steps, state.searchStep)}
+          ${searchStepContent()}
+          <div class="form-actions">
+            ${state.searchStep > 1 ? `<button class="btn btn-secondary" data-action="search-prev">${icon('arrow-left',17)} Sebelumnya</button>` : `<span aria-hidden="true"></span>`}
+            <button class="btn btn-primary" data-action="search-next" ${isSearchStepValid() ? '' : 'disabled'}>${state.searchStep===4?'Cari':'Selanjutnya'} ${icon('arrow-right',17)}</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  `, 'Cari Barang Hilang');
+}
+
+function stepper(steps, current) {
+  return `<div class="stepper">${steps.map((label,i)=>`<div class="step ${i+1===current?'active':i+1<current?'done':''}"><span class="step-number">${i+1}</span>${label}</div>`).join('')}</div>`;
+}
+
+function isSearchStepValid() {
+  const value = (key) => String(state.search[key] || '').trim();
+  if (state.searchStep === 1) return Boolean(value('nama') && value('kategori') && value('warna'));
+  if (state.searchStep === 2) return Boolean(value('deskripsi'));
+  if (state.searchStep === 3) return Boolean(value('lokasi') && value('tanggal') && value('waktu'));
+  return true;
+}
+
+function updateSearchNextButtonState() {
+  const button = document.querySelector('[data-action="search-next"]');
+  if (button) button.disabled = !isSearchStepValid();
+}
+
+function searchStepContent() {
+  if (state.searchStep === 1) return `
+    <div class="form-section"><h2 class="section-title">Informasi dasar</h2>
+      <div class="field"><label>Nama barang</label><input class="field-control" data-bind="search.nama" value="${state.search.nama}" placeholder="Contoh: Botol minum biru dengan stiker nama"></div>
+      <div class="form-row two"><div class="field"><label>Kategori</label><select class="field-control" data-bind="search.kategori"><option value="" disabled ${!state.search.kategori?'selected':''}>Pilih kategori</option>${categoryOptions(state.search.kategori)}</select></div><div class="field"><label>Warna</label><input class="field-control" data-bind="search.warna" value="${state.search.warna}" placeholder="Contoh: Biru navy"></div></div>
+      <div class="field"><label>Merek</label><input class="field-control" data-bind="search.merek" value="${state.search.merek}" placeholder="Contoh: LocknLock"></div>
+    </div>`;
+  if (state.searchStep === 2) return `
+    <div class="form-section"><h2 class="section-title">Foto dan ciri khusus</h2>
+      ${state.searchPhoto?`<div class="detail-gallery" style="height:180px;margin-bottom:12px"><img class="report-photo-preview" src="${state.searchPhoto}" alt="Foto barang hilang" style="width:100%;height:100%;object-fit:cover"></div>`:''}
+      <div class="upload-grid two-photo-actions"><label class="upload-box"><input type="file" accept="image/*" capture="environment" data-search-photo hidden>${icon('camera',24)}<span>Ambil Foto</span></label><label class="upload-box"><input type="file" accept="image/*" data-search-photo hidden>${icon('image-plus',24)}<span>Pilih Galeri</span></label></div>
+      <div class="field"><label>Deskripsi ciri khusus</label><textarea class="field-control" data-bind="search.deskripsi" placeholder="Contoh: Ada stiker nama di bagian bawah dan goresan kecil pada tutup.">${state.search.deskripsi}</textarea></div>
+    </div>`;
+  if (state.searchStep === 3) return `
+    <div class="form-section"><h2 class="section-title">Lokasi dan waktu</h2>
+      <div class="field"><label>Lokasi kehilangan</label><input class="field-control" data-bind="search.lokasi" value="${escapeHTML(state.search.lokasi)}" placeholder="Contoh: Kelas XI IPA 2, perpustakaan, atau lapangan"></div>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="gps-search">${icon('map-pin',17)} Gunakan Lokasi Saat Ini</button>
+      <div class="form-row two"><div class="field"><label>Tanggal kehilangan</label><input type="date" class="field-control" data-bind="search.tanggal" value="${state.search.tanggal||''}"></div><div class="field"><label>Rentang waktu kehilangan</label><input class="field-control" data-bind="search.waktu" value="${state.search.waktu}" placeholder="Contoh: 09.30–12.00"></div></div>
+      ${Number.isFinite(Number(state.search.lat))&&Number.isFinite(Number(state.search.lng))?`<div class="map-box map-live"><iframe title="Peta lokasi kehilangan" loading="lazy" src="${osmEmbed(Number(state.search.lat),Number(state.search.lng))}"></iframe></div>`:`<div class="map-box"><div class="map-pin">${icon('map-pin',20)}</div></div>`}
+    </div>`;
+  return `
+    <div class="form-section"><h2 class="section-title">Konfirmasi pencarian</h2>
+      <div class="summary-list">
+        ${summaryRow('Nama',state.search.nama)}${summaryRow('Kategori',state.search.kategori)}${summaryRow('Warna',state.search.warna)}${summaryRow('Merek',state.search.merek)}${summaryRow('Deskripsi',state.search.deskripsi)}${summaryRow('Lokasi',state.search.lokasi)}${summaryRow('Tanggal kehilangan',formatReportDate(state.search.tanggal))}${summaryRow('Waktu',state.search.waktu)}
+      </div>
+      <label class="page-card" style="margin-top:14px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-research-consent ${state.searchResearchConsent?'checked':''}><span><strong>Kontribusi data anonim untuk evaluasi matching</strong><br><small style="color:var(--text-secondary)">Opsional. Query, skor, ranking, dan waktu proses disimpan untuk evaluasi penelitian. Nama penemu dan WhatsApp tidak disalin ke data penelitian.</small></span></label>
+    </div>`;
+}
+
+function summaryRow(label, value) { return `<div class="summary-row"><span>${label}</span><strong>${value || '-'}</strong></div>`; }
+
+function resultsPage() {
+  const sorted = [...items].filter(item => Number(item.match) >= MIN_MATCH_SCORE).sort((a,b)=> b.match-a.match);
+  return layout(`
+    <div class="page page-inner">
+      <section class="section" style="padding-left:0;padding-right:0">${sorted.length?`<div class="card-list two-col">${sorted.map(itemCard).join('')}</div>`:emptyState('search','Belum ada hasil','Belum ada laporan temuan yang cukup cocok dengan pencarian Anda.','Kembali ke Beranda','go-home')}</section>
+    </div>
+  `,'Hasil Pencarian');
+}
+
+function detailPage() {
+  const item = items.find(x=>x.id===state.selectedItem) || foundItems.find(x=>x.id===state.selectedItem) || items[0] || foundItems[0];
+  if (!item) return layout(`<div class="page page-inner">${emptyState('search','Barang tidak tersedia','Belum ada barang untuk ditampilkan.','Kembali ke Beranda','go-home')}</div>`,'Detail Barang',{ back:true });
+  const photos = Array.isArray(item.photos) ? item.photos.filter(Boolean) : [];
+  const gallery = photos.length
+    ? `<div class="detail-gallery-wrap"><div class="detail-gallery swipe-gallery" data-detail-gallery aria-label="Galeri foto barang">${photos.map((photo,index)=>`<div class="detail-photo-slide"><img src="${photo}" alt="Foto ${index+1} ${escapeHTML(item.name)}"></div>`).join('')}</div>${photos.length>1?`<div class="detail-gallery-dots" aria-hidden="true">${photos.map((_,index)=>`<span class="detail-gallery-dot ${index===0?'active':''}" data-gallery-dot="${index}"></span>`).join('')}</div>`:''}</div>${photos.length>1?`<div class="detail-photo-count">Geser untuk melihat foto lainnya</div>`:''}`
+    : `<div class="detail-gallery">${icon(item.icon,70)}</div>`;
+  const ownedMode = state.detailMode === 'owned' && isSatpamCustody(item);
+  const taken = item.status === 'Sudah diambil';
+  const headerBadge = ownedMode
+    ? `<span class="my-found-status ${taken?'taken':'active'}">${escapeHTML(taken?'Sudah diambil':'Ditemukan')}</span>`
+    : `<span class="badge badge-high">${Number(item.match)||0}% cocok</span>`;
+  const ownedAction = ownedMode
+    ? `<div class="owned-detail-action"><button type="button" class="btn btn-primary btn-block" data-action="mark-found-taken" data-item-id="${escapeHTML(item.id)}" ${taken?'disabled':''}>${taken?'Sudah diambil':'Sudah diambil'}</button></div>`
+    : '';
+  const feedbackKey = `${state.currentSearchId}:${item.id}`;
+  const hasFeedback = Object.prototype.hasOwnProperty.call(state.matchFeedback, feedbackKey);
+  const feedbackValue = state.matchFeedback[feedbackKey];
+  const researchFeedbackCard = (!ownedMode && state.searchResearchConsent && state.currentSearchId)
+    ? `<div class="page-card" style="margin-top:14px"><h3 class="section-title" style="font-size:17px">Apakah ini barang yang kamu cari?</h3><p class="section-subtitle" style="margin-top:5px">Jawaban anonim ini membantu mengukur akurasi ranking GetBack.</p><div class="form-actions" style="margin-top:14px"><button type="button" class="btn ${hasFeedback&&feedbackValue?'btn-primary':'btn-secondary'}" data-action="match-feedback" data-feedback="true" data-item-id="${escapeHTML(item.id)}">Ya, ini barang saya</button><button type="button" class="btn ${hasFeedback&&!feedbackValue?'btn-primary':'btn-secondary'}" data-action="match-feedback" data-feedback="false" data-item-id="${escapeHTML(item.id)}">Bukan barang saya</button></div></div>`
+    : '';
+  return layout(`
+    <div class="page page-inner">
+      <div class="page-grid">
+        <section class="page-grid">
+          <div>${gallery}</div>
+          <div class="page-card">
+            <div class="section-head"><div>${headerBadge}<h1 style="font:800 22px 'Plus Jakarta Sans';margin:10px 0 5px">${escapeHTML(item.name)}</h1></div></div>
+            <div class="detail-description-block"><span>Deskripsi ciri khusus</span><p>${escapeHTML(item.description || '-')}</p></div>
+            <div class="detail-meta-grid">${metaCard('Kategori',item.category)}${metaCard('Warna',item.color)}${metaCard('Merek',item.brand)}${metaCard('Lokasi penemuan',item.location)}${metaCard('Tanggal ditemukan',item.date)}${metaCard('Waktu ditemukan',item.time)}${metaCard('Lokasi penitipan',item.storageLocation || item.storageMethod)}${metaCard('Nama penemu',item.finderName)}${metaCard('Nomor WhatsApp',item.finderWhatsapp)}</div>
+            ${ownedAction}
+            ${researchFeedbackCard}
+          </div>
+        </section>
+      </div>
+    </div>
+  `,'Detail Barang',{ back:true });
+}
+
+function metaCard(label,value) { return `<div class="meta-card"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value || '-')}</strong></div>`; }
+
+function reportPage() {
+  const steps = ['Foto Barang','Detail Barang','Lokasi Penemuan','Lokasi Penitipan','Data Penemu','Konfirmasi'];
+  return layout(`
+    <div class="page page-inner workflow-page"><div class="page-grid workflow-grid">
+      <section class="page-card workflow-card">${stepper(steps,state.reportStep)}${reportStepContent()}<div class="form-actions">${state.reportStep>1?`<button class="btn btn-secondary" data-action="report-prev">Sebelumnya</button>`:`<span aria-hidden="true"></span>`}<button class="btn btn-primary" data-action="report-next" ${(isReportStepValid() && !state.reportSubmitting) ? '' : 'disabled'}>${state.reportStep===6?(state.reportSubmitting?'Mengirim...':'Kirim Laporan'):'Selanjutnya'}</button></div></section>
+    </div></div>
+  `,'Lapor Barang Ditemukan');
+}
+
+function validateCompleteReport() {
+  const d = state.reportData || {};
+  const value = (key) => String(d[key] || '').trim();
+  const missing = [];
+  if (state.reportPhotos.filter(Boolean).length < 3) missing.push('3 foto barang');
+  if (!value('name')) missing.push('nama barang');
+  if (!value('category')) missing.push('kategori');
+  if (!value('color')) missing.push('warna');
+  if (!value('description')) missing.push('deskripsi ciri khusus');
+  if (!value('foundLocation')) missing.push('lokasi penemuan');
+  if (!value('foundDate')) missing.push('tanggal');
+  if (!value('foundTime')) missing.push('waktu');
+  if (!value('storageMethod')) missing.push('lokasi penitipan');
+  if (value('storageMethod') === 'Tempat lain' && !value('storageLocation')) missing.push('tempat barang diletakkan');
+  if (!value('finderName')) missing.push('nama penemu');
+  const whatsapp = value('finderWhatsapp');
+  const whatsappDigits = whatsapp.replace(/\D/g, '');
+  if (!whatsapp) missing.push('nomor WhatsApp');
+  else if (whatsappDigits.length < 8 || whatsappDigits.length > 16) missing.push('nomor WhatsApp yang valid');
+  return { valid: missing.length === 0, missing };
+}
+
+function isReportStepValid() {
+  const d = state.reportData || {};
+  const value = (key) => String(d[key] || '').trim();
+  if (state.reportStep === 1) return state.reportPhotos.filter(Boolean).length >= 3;
+  if (state.reportStep === 2) return Boolean(value('name') && value('category') && value('color') && value('description'));
+  if (state.reportStep === 3) return Boolean(value('foundLocation') && value('foundDate') && value('foundTime'));
+  if (state.reportStep === 4) return Boolean(value('storageMethod') && (value('storageMethod') !== 'Tempat lain' || value('storageLocation')));
+  if (state.reportStep === 5) return Boolean(value('finderName') && value('finderWhatsapp'));
+  if (state.reportStep === 6) return validateCompleteReport().valid;
+  return false;
+}
+
+function updateReportNextButtonState() {
+  const button = document.querySelector('[data-action="report-next"]');
+  if (button) button.disabled = !isReportStepValid();
+}
+
+function reportStepContent() {
+  const d = state.reportData;
+  if (state.reportStep===1) return `<div class="form-section"><h2 class="section-title">Unggah foto barang</h2><p class="section-subtitle">Minimal 3 foto wajib diunggah.</p><div class="upload-grid">${[0,1,2].map((index)=>`<button type="button" class="upload-box report-photo-slot" data-action="choose-report-photo" data-photo-index="${index}">${state.reportPhotos[index]?`<img class="report-photo-preview" src="${state.reportPhotos[index]}" alt="Foto barang ${index+1}"><span>Ganti Foto ${index+1}</span>`:`${icon('image-plus',24)}<span>Foto ${index+1}</span>`}</button>`).join('')}</div><p class="photo-requirement ${isReportStepValid()?'complete':''}">${state.reportPhotos.filter(Boolean).length}/3 foto terisi</p></div>`;
+  if (state.reportStep===2) return `<div class="form-section"><h2 class="section-title">Detail barang</h2><div class="field"><label>Nama barang</label><input class="field-control" data-report="name" value="${d.name||''}" placeholder="Contoh: Buku paket Matematika kelas XI"></div><div class="form-row two"><div class="field"><label>Kategori</label><select class="field-control" data-report="category"><option value="" disabled ${!d.category?'selected':''}>Pilih kategori</option>${categoryOptions(d.category)}</select></div><div class="field"><label>Warna</label><input class="field-control" data-report="color" value="${d.color||''}" placeholder="Contoh: Sampul biru"></div></div><div class="field"><label>Merek</label><input class="field-control" data-report="brand" value="${d.brand||''}" placeholder="Contoh: Erlangga, Casio, atau LocknLock"></div><div class="field"><label>Deskripsi ciri khusus</label><textarea class="field-control" data-report="description" placeholder="Contoh: Ada label nama kelas XI IPA 2 di bagian belakang.">${d.description||''}</textarea></div></div>`;
+  if (state.reportStep===3) return `<div class="form-section"><h2 class="section-title">Lokasi penemuan</h2><div class="field"><label>Lokasi</label><input class="field-control" data-report="foundLocation" value="${escapeHTML(d.foundLocation||'')}" placeholder="Contoh: Perpustakaan sekolah, rak dekat meja guru"></div><button type="button" class="btn btn-secondary btn-sm" data-action="gps-report">${icon('map-pin',17)} Gunakan Lokasi Saat Ini</button><div class="form-row two"><div class="field"><label>Tanggal</label><input type="date" class="field-control" data-report="foundDate" value="${d.foundDate||''}"></div><div class="field"><label>Waktu</label><input type="time" class="field-control" data-report="foundTime" value="${d.foundTime||''}"></div></div>${Number.isFinite(Number(d.foundLat))&&Number.isFinite(Number(d.foundLng))?`<div class="map-box map-live"><iframe title="Peta lokasi penemuan" loading="lazy" src="${osmEmbed(Number(d.foundLat),Number(d.foundLng))}"></iframe></div>`:`<div class="map-box"><div class="map-pin">${icon('map-pin',20)}</div></div>`}</div>`;
+  if (state.reportStep===4) return `<div class="form-section"><h2 class="section-title">Lokasi penitipan</h2><label class="page-card"><input type="radio" name="drop" data-report-radio="storageMethod" value="Dibawa penemu" ${d.storageMethod==='Dibawa penemu'?'checked':''}> Dibawa penemu</label><label class="page-card"><input type="radio" name="drop" data-report-radio="storageMethod" value="Satpam timur" ${d.storageMethod==='Satpam timur'?'checked':''}> Satpam timur</label><label class="page-card"><input type="radio" name="drop" data-report-radio="storageMethod" value="Satpam barat" ${d.storageMethod==='Satpam barat'?'checked':''}> Satpam barat</label><div class="field" style="margin-top:4px"><label>Tempat barang diletakkan</label><input class="field-control" data-report="customStorageLocation" value="${escapeHTML(d.storageMethod==='Tempat lain'?(d.storageLocation||''):'')}" placeholder="Contoh: Ruang guru, meja piket, atau kelas XI IPA 2"><small style="color:var(--text-secondary);line-height:1.55">Jika tempat ini diisi, barang tetap masuk ke daftar Barang yang ditemukan, bukan inventaris satpam.</small></div></div>`;
+  if (state.reportStep===5) return `<div class="form-section"><h2 class="section-title">Data penemu</h2><div class="field"><label>Nama</label><input class="field-control" data-report="finderName" value="${escapeHTML(d.finderName||'')}" placeholder="Contoh: Ahmad"></div><div class="field"><label>Nomor WhatsApp</label><input type="tel" inputmode="tel" class="field-control" data-report="finderWhatsapp" value="${escapeHTML(d.finderWhatsapp||'')}" placeholder="Contoh: 081234567890"></div></div>`;
+  return `<div class="form-section"><h2 class="section-title">Konfirmasi laporan</h2><div class="summary-list">${summaryRow('Barang',d.name)}${summaryRow('Kategori',d.category)}${summaryRow('Warna',d.color)}${summaryRow('Merek',d.brand)}${summaryRow('Ciri khusus',d.description)}${summaryRow('Lokasi',d.foundLocation)}${summaryRow('Tanggal',formatReportDate(d.foundDate))}${summaryRow('Waktu',d.foundTime)}${summaryRow('Penitipan',d.storageLocation || d.storageMethod)}${summaryRow('Penemu',d.finderName)}${summaryRow('WhatsApp',d.finderWhatsapp)}</div></div>`;
+}
+
+function isClaimStepValid() {
+  const d = state.claimData || {};
+  const value = key => String(d[key] || '').trim();
+  if (state.claimStep === 1) return Boolean(value('ownershipReason'));
+  if (state.claimStep === 2) return Boolean(value('hiddenFeature') && value('verifiableContent'));
+  if (state.claimStep === 3) return true;
+  return true;
+}
+
+function updateClaimNextButtonState() {
+  const button = document.querySelector('[data-action="claim-next"]');
+  if (button) button.disabled = !isClaimStepValid();
+}
+
+function claimTargetItem() {
+  return foundItems.find(item => item.id === state.claimData?.itemId) || items.find(item => item.id === state.selectedItem) || null;
+}
+
+async function saveCurrentClaim() {
+  const target = claimTargetItem();
+  if (!target || !navigator.onLine) return null;
+  const now = Date.now();
+  const claim = {
+    id:`GBK-${new Date(now).toISOString().slice(0,10).replaceAll('-','')}-${String(now).slice(-5)}`,
+    itemId:target.id, itemName:target.name,
+    ownershipReason:String(state.claimData.ownershipReason||'').trim(),
+    hiddenFeature:String(state.claimData.hiddenFeature||'').trim(),
+    verifiableContent:String(state.claimData.verifiableContent||'').trim(),
+    evidence:state.claimFiles.filter(Boolean), status:'Menunggu verifikasi', createdAt:now, updatedAt:now
+  };
+  const cloud = await pushCloudRecord('claim', claim.id, claim);
+  if (!cloud.ok) return null;
+  const memoryClaim = { ...claim, ownerUid:firebaseUser?.uid || claim.ownerUid };
+  if (Array.isArray(cloud.payload?.evidence)) memoryClaim.evidence = cloud.payload.evidence;
+  claims.unshift(memoryClaim);
+  await createActivity('Klaim','Menunggu verifikasi',target.name,`Klaim ${claim.id} sedang ditinjau.`,claim.id);
+  await createNotification('Klaim','Klaim berhasil dikirim',`${claim.id} untuk ${target.name} sedang menunggu verifikasi.`,'Periksa status');
+  return memoryClaim;
+}
+
+function claimsPage() {
+  const steps = ['Kepemilikan','Verifikasi privat','Bukti','Tinjau'];
+  const target = claimTargetItem();
+  return layout(`<div class="page page-inner"><div class="page-grid"><section class="page-card">${target?`<div class="security-note" style="margin-bottom:14px">${icon('search',18)}<span>Verifikasi untuk <strong>${escapeHTML(target.name)}</strong></span></div>`:''}${stepper(steps,state.claimStep)}${claimStepContent()}<div class="form-actions">${state.claimStep>1?`<button class="btn btn-secondary" data-action="claim-prev">Sebelumnya</button>`:`<span aria-hidden="true"></span>`}<button class="btn btn-primary" data-action="claim-next" ${isClaimStepValid()?'':'disabled'}>${state.claimStep===4?'Kirim Klaim':'Selanjutnya'}</button></div></section></div></div>`,'Verifikasi Kepemilikan',{ back:true });
+}
+
+function claimStepContent() {
+  const d = state.claimData || {};
+  if (state.claimStep===1) return `<div class="form-section"><h2 class="section-title">Jelaskan kepemilikan</h2><div class="field"><label>Mengapa barang ini milik Anda?</label><textarea class="field-control" data-claim="ownershipReason" placeholder="Contoh: Barang ini saya gunakan saat pelajaran olahraga sebelum hilang.">${escapeHTML(d.ownershipReason||'')}</textarea></div></div>`;
+  if (state.claimStep===2) return `<div class="form-section"><h2 class="section-title">Pertanyaan verifikasi privat</h2><div class="field"><label>Apa ciri yang tidak terlihat pada foto publik?</label><textarea class="field-control" data-claim="hiddenFeature" placeholder="Contoh: Ada nama dan kelas yang ditulis kecil di bagian dalam.">${escapeHTML(d.hiddenFeature||'')}</textarea></div><div class="field"><label>Sebutkan salah satu isi yang dapat diverifikasi</label><input class="field-control" data-claim="verifiableContent" value="${escapeHTML(d.verifiableContent||'')}" placeholder="Contoh: Kartu perpustakaan sekolah berwarna biru"></div></div>`;
+  if (state.claimStep===3) return `<div class="form-section"><h2 class="section-title">Bukti opsional</h2><p class="section-subtitle">Bukti disimpan bersama klaim. Maksimal 3 file.</p><div class="upload-grid">${[0,1,2].map(i=>`<label class="upload-box"><input type="file" accept="image/*,.pdf" data-claim-file="${i}" hidden>${state.claimFiles[i]?`${icon('check',24)}<span>${escapeHTML(state.claimFiles[i].name)}</span>`:`${icon(i===0?'receipt-text':i===1?'image-plus':'file-plus-2',24)}<span>${i===0?'Bukti pembelian':i===1?'Foto lama':'Dokumen lain'}</span>`}</label>`).join('')}</div></div>`;
+  const target = claimTargetItem();
+  return `<div class="form-section"><h2 class="section-title">Tinjau klaim</h2><div class="summary-list">${summaryRow('Barang',target?.name||'-')}${summaryRow('Alasan kepemilikan',d.ownershipReason)}${summaryRow('Ciri privat',d.hiddenFeature)}${summaryRow('Isi terverifikasi',d.verifiableContent)}${summaryRow('Bukti',`${state.claimFiles.filter(Boolean).length} file`)}</div></div>`;
+}
+
+function profilePage() {
+  const menus = [
+    ['user-pen','Data Pribadi','profile-data'],['hand','Klaim Saya','claims'],['map-pin-house','Lokasi Tersimpan','locations'],['contact-round','Metode Kontak','contact'],['bell','Notifikasi','notifications'],['shield-check','Privasi dan Keamanan','privacy'],['circle-help','Pusat Bantuan','help'],['info','Tentang GetBack AI','about']
+  ];
+  return layout(`<div class="page page-inner"><div class="page-grid two"><section class="page-grid"><div class="profile-head"><div class="avatar">GB</div><div><h2>Pengguna GetBack</h2><p>Profil Firestore</p></div></div><div class="stats-grid two"><div class="stat-card"><span class="stat-number">0</span><span class="stat-label">Barang Kembali</span></div><div class="stat-card"><span class="stat-number">Lv. 1</span><span class="stat-label">Kontributor Baru</span></div></div></section><section class="page-card"><div class="menu-list">${menus.map(([m,l,v])=>`<button class="menu-item" data-view="${v}"><span class="menu-left">${icon(m,18)}${l}</span>${icon('chevron-right',17)}</button>`).join('')}</div></section></div></div>`,'Akun');
+}
+
+function notificationsPage() {
+  const cats = ['Semua','Kecocokan baru','Klaim','Keamanan','Sistem'];
+  const filtered = state.notificationFilter==='Semua'?notifications:notifications.filter(n=>n.category===state.notificationFilter);
+  const permission = browserNotificationStatus();
+  const permissionText = permission==='granted'?'Notifikasi Chrome aktif':permission==='denied'?'Notifikasi diblokir di Chrome':permission==='insecure'?'Butuh HTTPS atau localhost':permission==='unsupported'?'Browser tidak mendukung notifikasi':'Aktifkan notifikasi Chrome';
+  return layout(`<div class="page page-inner"><section class="page-card"><div class="section-head"><div><h2 class="section-title">Pusat Notifikasi</h2><p class="section-subtitle">Informasi penting dari laporan dan proses klaim.</p></div><button class="text-btn" data-action="read-all">Tandai semua</button></div><div class="page-card" style="margin:14px 0;padding:14px"><div class="section-head"><div><strong>${permissionText}</strong><p class="section-subtitle">${permission==='granted'?'Chrome dapat menampilkan pemberitahuan GetBack AI.':'Izin browser dibutuhkan agar pemberitahuan dapat muncul di luar halaman aplikasi.'}</p></div>${permission==='default'?`<button class="btn btn-primary btn-sm" data-action="enable-notifications">Aktifkan</button>`:''}</div></div><div class="filter-row">${cats.map(c=>`<button class="filter-chip ${state.notificationFilter===c?'active':''}" data-notif-filter="${c}">${c}</button>`).join('')}</div><div>${filtered.map(notificationItem).join('')}</div></section></div>`,'Notifikasi');
+}
+
+function notificationItem(n) { return `<article class="notification-item ${n.unread?'unread':''}"><div class="notification-icon">${icon(n.icon,19)}</div><div><h3>${n.title}</h3><p>${n.text}</p><button class="text-btn" data-action="notif-action">${n.action}</button></div><span class="notification-time">${n.time}</span></article>`; }
+
+function locationsPage() {
+  const form = state.locationForm || {};
+  const list = savedLocations.length ? savedLocations.map(loc=>`<article class="page-card"><div class="section-head"><div><h3 class="item-title">${escapeHTML(loc.name)}</h3><p class="section-subtitle">${escapeHTML(loc.address||'')}</p></div><button type="button" class="icon-btn" data-action="delete-location" data-location-id="${loc.id}" aria-label="Hapus lokasi">${icon('trash-2',18)}</button></div>${Number.isFinite(Number(loc.lat))&&Number.isFinite(Number(loc.lng))?`<div class="map-box map-live" style="margin-top:12px"><iframe title="Peta ${escapeHTML(loc.name)}" loading="lazy" src="${osmEmbed(Number(loc.lat),Number(loc.lng))}"></iframe></div>`:''}</article>`).join('') : emptyState('map','Belum ada lokasi','Tambahkan lokasi penitipan yang Anda percaya menggunakan alamat atau GPS.','Gunakan GPS','gps-location');
+  return layout(`<div class="page page-inner"><div class="page-grid two"><section class="page-card"><h2 class="section-title">Tambah lokasi penitipan</h2><div class="settings-grid" style="margin-top:14px"><div class="field"><label>Nama lokasi</label><input class="field-control" data-location="name" value="${escapeHTML(form.name||'')}" placeholder="Contoh: Pos satpam sekolah"></div><div class="field"><label>Alamat</label><textarea class="field-control" data-location="address" placeholder="Contoh: Gerbang utama sekolah, dekat ruang piket">${escapeHTML(form.address||'')}</textarea></div><button type="button" class="btn btn-secondary" data-action="gps-location">${icon('map-pin',17)} Gunakan GPS</button>${Number.isFinite(Number(form.lat))&&Number.isFinite(Number(form.lng))?`<div class="map-box map-live"><iframe title="Peta lokasi baru" loading="lazy" src="${osmEmbed(Number(form.lat),Number(form.lng))}"></iframe></div>`:''}<button type="button" class="btn btn-primary" data-action="save-location" ${String(form.name||'').trim()&&String(form.address||'').trim()?'':'disabled'}>Simpan Lokasi</button></div></section><section class="page-grid"><h2 class="section-title">Lokasi tersimpan</h2>${list}</section></div></div>`,'Lokasi Penitipan');
+}
+
+function messagesPage() {
+  return layout(`<div class="page page-inner">${emptyState('message','Belum ada pesan','Pesan baru akan tampil di sini.','Kembali ke Beranda','go-home')}</div>`,'Pesan');
+}
+
+function helpPage() {
+  const items = [
+    ['search','Cara mencari barang','help-search'],
+    ['package-plus','Cara melaporkan temuan','help-report'],
+    ['shield-check','Proses verifikasi kepemilikan','help-verification'],
+    ['handshake','Penyerahan barang yang aman','help-handover'],
+    ['shield-alert','Laporkan penipuan','help-fraud']
+  ];
+  return layout(`<div class="page page-inner"><div class="page-grid"><section class="page-card"><h2 class="section-title">Pusat Bantuan</h2><div class="menu-list">${items.map(([ic,label,view])=>`<button type="button" class="menu-item" data-view="${view}"><span class="menu-left">${icon(ic,18)}${label}</span>${icon('chevron-right',17)}</button>`).join('')}</div></section></div></div>`,'Bantuan');
+}
+
+function helpArticlePage(title, iconName, intro, sections, ctaLabel = '', ctaView = '') {
+  return layout(`
+    <div class="page page-inner">
+      <div class="page-grid">
+        <section class="page-card">
+          <div class="state-icon" style="margin-bottom:14px">${icon(iconName,26)}</div>
+          <h2 class="section-title">${title}</h2>
+          <p class="section-subtitle" style="margin-top:8px;line-height:1.65">${intro}</p>
+          <div class="analysis-list" style="margin-top:20px">
+            ${sections.map((section,index)=>`<div class="analysis-item"><strong>${index+1}.</strong><span>${section}</span></div>`).join('')}
+          </div>
+          ${ctaLabel && ctaView ? `<button type="button" class="btn btn-primary btn-block" style="margin-top:20px" data-view="${ctaView}">${ctaLabel}</button>` : ''}
+        </section>
+      </div>
+    </div>
+  `, title);
+}
+
+function helpSearchPage() {
+  return helpArticlePage(
+    'Cara mencari barang',
+    'search',
+    'Gunakan informasi yang paling Anda ingat agar pencarian lebih relevan.',
+    [
+      'Di Beranda, masukkan lokasi kehilangan dan pilih kategori barang.',
+      'Tekan Lanjutkan. Informasi dari kartu Beranda akan otomatis dibawa ke formulir Cari Barang.',
+      'Pada formulir detail, isi nama barang, kategori, warna, ciri, lokasi, dan rentang waktu yang Anda ingat.',
+      'Periksa hasil yang muncul dan buka detail kandidat yang terasa paling sesuai.',
+      'Jangan menganggap kemiripan sebagai bukti kepemilikan. Gunakan proses verifikasi sebelum menerima barang.'
+    ],
+    'Mulai Cari Barang',
+    'search'
+  );
+}
+
+function helpReportPage() {
+  return helpArticlePage(
+    'Cara melaporkan temuan',
+    'package-plus',
+    'Laporan yang jelas membantu pemilik menemukan barangnya tanpa membocorkan informasi sensitif.',
+    [
+      'Buka Lapor Temuan dari Beranda.',
+      'Unggah minimal 3 foto yang memperlihatkan barang dari sudut berbeda. Hindari menampilkan data pribadi secara jelas.',
+      'Isi detail barang seperti nama, kategori, warna, merek, dan ciri yang aman untuk dipublikasikan.',
+      'Masukkan lokasi serta waktu penemuan seakurat mungkin.',
+      'Pilih metode penitipan yang aman, lengkapi data kontak, lalu tinjau laporan sebelum dikirim.'
+    ],
+    'Lapor Barang Temuan',
+    'report'
+  );
+}
+
+function helpVerificationPage() {
+  return helpArticlePage(
+    'Proses verifikasi kepemilikan',
+    'shield-check',
+    'Verifikasi digunakan untuk memastikan pengklaim mengetahui detail yang wajar diketahui oleh pemilik asli.',
+    [
+      'Gunakan ciri privat yang tidak terlihat pada foto atau deskripsi publik.',
+      'Minta pengklaim menjelaskan isi, tanda khusus, urutan kejadian, atau bukti lain yang masuk akal.',
+      'Jangan meminta PIN, kata sandi, kode OTP, nomor kartu lengkap, atau rahasia akun.',
+      'Cocokkan beberapa informasi sekaligus; jangan mengambil keputusan hanya dari satu jawaban.',
+      'Jika bukti tidak konsisten atau terasa mencurigakan, hentikan proses dan jangan serahkan barang.'
+    ]
+  );
+}
+
+function helpHandoverPage() {
+  return helpArticlePage(
+    'Penyerahan barang yang aman',
+    'handshake',
+    'Utamakan keselamatan kedua pihak selama proses pengembalian barang.',
+    [
+      'Pastikan verifikasi kepemilikan selesai sebelum menentukan penyerahan.',
+      'Pilih tempat publik yang ramai atau lokasi penitipan resmi bila tersedia.',
+      'Hindari pertemuan di tempat sepi dan jangan membagikan alamat rumah jika tidak diperlukan.',
+      'Jangan meminta atau menyerahkan uang sebagai syarat pengembalian barang.',
+      'Setelah barang diterima oleh pemilik yang terverifikasi, tandai proses sebagai selesai.'
+    ]
+  );
+}
+
+function helpFraudPage() {
+  return helpArticlePage(
+    'Laporkan penipuan',
+    'shield-alert',
+    'Hentikan komunikasi jika seseorang meminta data sensitif, uang, atau menunjukkan perilaku mencurigakan.',
+    [
+      'Jangan memberikan OTP, PIN, kata sandi, kode pemulihan, atau informasi pembayaran.',
+      'Simpan bukti yang relevan seperti pesan, waktu kejadian, dan identitas akun yang digunakan.',
+      'Jangan lanjutkan penyerahan barang jika pengklaim gagal verifikasi atau memaksa proses.',
+      'Gunakan fitur pelaporan pada detail terkait bila tersedia dan jelaskan masalah secara singkat serta faktual.',
+      'Untuk ancaman atau keadaan darurat, prioritaskan keselamatan dan hubungi pihak berwenang setempat melalui saluran resmi.'
+    ]
+  );
+}
+
+function aboutPage() {
+  return layout(`
+    <div class="page page-inner">
+      <div class="page-grid">
+        <section class="page-card">
+          <div class="state-icon" style="margin-bottom:14px">${icon('search-check',28)}</div>
+          <h2 class="section-title">Tentang GetBack AI</h2>
+          <p class="section-subtitle" style="margin-top:8px">GetBack AI membantu mempertemukan laporan barang hilang dan barang ditemukan melalui alur pencarian, pelaporan, dan verifikasi yang aman.</p>
+          <div class="analysis-list" style="margin-top:18px">
+            <div class="analysis-item">${icon('search',17)} Cari laporan barang yang paling relevan.</div>
+            <div class="analysis-item">${icon('package-plus',17)} Laporkan barang temuan dengan detail dan foto.</div>
+            <div class="analysis-item">${icon('shield-check',17)} Lindungi informasi sensitif selama proses verifikasi.</div>
+          </div>
+        </section>
+        <section class="page-card">
+          <h2 class="section-title">Firebase Cloud</h2>
+          <p class="section-subtitle">GetBack AI terhubung ke project Firebase <strong>getback-49e73</strong>. Semua data aplikasi dibaca dan ditulis langsung ke Cloud Firestore. Tidak ada cache data aplikasi di localStorage.</p>
+          <div class="settings-grid" style="margin-top:14px">
+            <div class="form-actions"><button type="button" class="btn btn-primary" data-action="sync-backend" ${firebaseUser?'':'disabled'}>Muat Ulang Data</button></div>
+            <div class="security-note">${icon('database',18)}<span>Cloud Firestore menyimpan data aplikasi dan foto laporan yang sudah dikompresi. Cloud Storage digunakan untuk bukti klaim. Anonymous Authentication berjalan otomatis tanpa halaman login.</span></div>
+          </div>
+        </section>
+        <section class="page-card"><h2 class="section-title">Data dan Pengelolaan</h2><div class="menu-list" style="margin-top:12px"><button class="menu-item" data-view="profile-data"><span class="menu-left">${icon('user-pen',18)}Data Pribadi</span>${icon('chevron-right',17)}</button><button class="menu-item" data-view="contact"><span class="menu-left">${icon('contact-round',18)}Metode Kontak</span>${icon('chevron-right',17)}</button><button class="menu-item" data-view="privacy"><span class="menu-left">${icon('shield-check',18)}Privasi dan Keamanan</span>${icon('chevron-right',17)}</button><button class="menu-item" data-view="admin"><span class="menu-left">${icon('shield',18)}Admin / Moderasi</span>${icon('chevron-right',17)}</button><button class="menu-item" data-view="research"><span class="menu-left">${icon('chart-no-axes-combined',18)}Research Dashboard</span>${icon('chevron-right',17)}</button></div></section>
+      </div>
+    </div>
+  `, 'Tentang');
+}
+
+function researchPage() {
+  const searches = researchSearches.filter(x => x?.consent === true);
+  const feedback = researchFeedback;
+  const avg = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : 0;
+  const latencies = searches.map(x=>Number(x.latencyMs)||0).filter(x=>x>0);
+  const topScores = searches.map(x=>Number(x.results?.[0]?.finalScore)||0).filter(x=>x>0);
+  const positives = feedback.filter(x=>x.isCorrectMatch===true);
+  const positiveRanks = positives.map(x=>Number(x.rank)).filter(Number.isFinite);
+  const top1 = positiveRanks.length ? Math.round(positiveRanks.filter(x=>x===1).length / positiveRanks.length * 100) : 0;
+  const top3 = positiveRanks.length ? Math.round(positiveRanks.filter(x=>x<=3).length / positiveRanks.length * 100) : 0;
+  const top5 = positiveRanks.length ? Math.round(positiveRanks.filter(x=>x<=5).length / positiveRanks.length * 100) : 0;
+  return layout(`<div class="page page-inner"><div class="page-grid">
+    <section class="page-card"><h2 class="section-title">Research Dashboard</h2><p class="section-subtitle" style="margin-top:6px">Hanya pencarian yang mendapat persetujuan anonim yang masuk ke metrik ini.</p><div class="stats-grid two" style="margin-top:16px"><div class="stat-card"><span class="stat-number">${searches.length}</span><span class="stat-label">Pencarian riset</span></div><div class="stat-card"><span class="stat-number">${feedback.length}</span><span class="stat-label">Feedback match</span></div><div class="stat-card"><span class="stat-number">${Math.round(avg(latencies)) || 0} ms</span><span class="stat-label">Rata-rata latency</span></div><div class="stat-card"><span class="stat-number">${Math.round(avg(topScores)) || 0}%</span><span class="stat-label">Rata-rata Top-1 score</span></div></div></section>
+    <section class="page-card"><h2 class="section-title">Evaluasi ranking dari ground truth pengguna</h2><div class="stats-grid two" style="margin-top:16px"><div class="stat-card"><span class="stat-number">${top1}%</span><span class="stat-label">Top-1</span></div><div class="stat-card"><span class="stat-number">${top3}%</span><span class="stat-label">Top-3</span></div><div class="stat-card"><span class="stat-number">${top5}%</span><span class="stat-label">Top-5</span></div><div class="stat-card"><span class="stat-number">${positives.length}</span><span class="stat-label">Match benar terkonfirmasi</span></div></div></section>
+    <section class="page-card"><h2 class="section-title">Model</h2><div class="summary-list" style="margin-top:12px">${summaryRow('Model version',MATCH_MODEL_VERSION)}${summaryRow('Threshold hasil',`${MIN_MATCH_SCORE}%`)}${summaryRow('Baseline tersimpan','Metadata · Text · Image · Multimodal')}</div><div class="form-actions" style="margin-top:16px"><button class="btn btn-secondary" data-action="export-research-json">Export JSON</button><button class="btn btn-primary" data-action="export-research-csv">Export CSV</button></div></section>
+  </div></div>`,'Research');
+}
+
+function downloadTextFile(filename, text, type='text/plain') {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function researchCsv() {
+  const rows = [['search_id','found_item_id','rank','final_score','name_score','category_score','color_score','brand_score','description_score','location_score','date_score','time_score','image_score','metadata_baseline','text_baseline','image_baseline','multimodal_baseline','latency_ms','model_version','feedback_correct']];
+  const feedbackMap = new Map(researchFeedback.map(f=>[`${f.searchId}:${f.foundItemId}`,f.isCorrectMatch]));
+  for (const search of researchSearches.filter(x=>x?.consent===true)) {
+    for (const result of (search.results||[])) {
+      const c=result.components||{}, b=result.baselines||{};
+      rows.push([search.id,result.foundItemId,result.rank,result.finalScore,c.name,c.category,c.color,c.brand,c.description,c.location,c.date,c.time,c.image,b.metadataOnly,b.textOnly,b.imageOnly,b.multimodal,search.latencyMs,search.modelVersion,feedbackMap.has(`${search.id}:${result.foundItemId}`)?feedbackMap.get(`${search.id}:${result.foundItemId}`):'']);
+    }
+  }
+  return rows.map(row=>row.map(value=>`"${String(value ?? '').replaceAll('"','""')}"`).join(',')).join('\n');
+}
+
+function adminPage() {
+  const reportRows = foundItems.length ? foundItems.map(item=>`<div class="admin-row"><div><strong>${escapeHTML(item.name)}</strong><p class="section-subtitle">${escapeHTML(item.location)} · Status: ${escapeHTML(item.status)}</p></div><div class="topbar-actions"><button class="btn btn-secondary btn-sm" data-action="moderate-item" data-item-id="${item.id}" data-status="Aktif">Aktif</button><button class="btn btn-secondary btn-sm" data-action="moderate-item" data-item-id="${item.id}" data-status="Ditangguhkan">Tangguhkan</button><button class="btn btn-danger btn-sm" data-action="moderate-item" data-item-id="${item.id}" data-status="Dihapus">Hapus</button></div></div>`).join('') : `<p class="section-subtitle">Belum ada laporan untuk dimoderasi.</p>`;
+  const claimRows = claims.length ? claims.map(claim=>`<div class="admin-row"><div><strong>${escapeHTML(claim.id)}</strong><p class="section-subtitle">${escapeHTML(claim.itemName)} · ${escapeHTML(claim.status)}</p></div><div class="topbar-actions"><button class="btn btn-secondary btn-sm" data-action="review-claim" data-claim-id="${claim.id}" data-status="Klaim diterima">Terima</button><button class="btn btn-danger btn-sm" data-action="review-claim" data-claim-id="${claim.id}" data-status="Klaim ditolak">Tolak</button></div></div>`).join('') : `<p class="section-subtitle">Belum ada klaim untuk ditinjau.</p>`;
+  const logs = moderationLogs.slice(0,10).map(log=>`<div class="analysis-item">${icon('shield-check',17)} ${escapeHTML(log.text)}</div>`).join('') || `<p class="section-subtitle">Belum ada riwayat moderasi.</p>`;
+  return layout(`<div class="page page-inner"><div class="page-grid"><section class="page-card"><h2 class="section-title">Moderasi laporan</h2><div style="margin-top:10px">${reportRows}</div></section><section class="page-card"><h2 class="section-title">Verifikasi klaim</h2><div style="margin-top:10px">${claimRows}</div></section><section class="page-card"><h2 class="section-title">Riwayat moderasi</h2><div class="analysis-list" style="margin-top:12px">${logs}</div></section></div></div>`,'Admin GetBack');
+}
+
+function profileDataPage() {
+  return layout(`<div class="page page-inner"><section class="page-card"><h2 class="section-title">Data Pribadi</h2><div class="settings-grid" style="margin-top:14px"><div class="field"><label>Nama</label><input class="field-control" data-profile="name" value="${escapeHTML(profileSettings.name||'')}" placeholder="Contoh: Nadzira, XI IPA 2"></div><div class="field"><label>Email</label><input type="email" class="field-control" data-profile="email" value="${escapeHTML(profileSettings.email||'')}" placeholder="Contoh: nadzira@siswa.sekolah.sch.id"></div><div class="field"><label>Nomor telepon</label><input type="tel" class="field-control" data-profile="phone" value="${escapeHTML(profileSettings.phone||'')}" placeholder="08xxxxxxxxxx"></div><button type="button" class="btn btn-primary" data-action="save-profile">Simpan Data</button></div></section></div>`,'Data Pribadi');
+}
+
+function contactPage() {
+  return layout(`<div class="page page-inner"><section class="page-card"><h2 class="section-title">Metode Kontak</h2><div class="settings-grid" style="margin-top:14px"><div class="field"><label>Metode utama</label><select class="field-control" data-profile="contactPreference"><option ${profileSettings.contactPreference==='Pesan di dalam aplikasi'?'selected':''}>Pesan di dalam aplikasi</option><option ${profileSettings.contactPreference==='Email'?'selected':''}>Email</option><option ${profileSettings.contactPreference==='Telepon'?'selected':''}>Telepon</option></select></div><label class="page-card"><input type="checkbox" data-profile-check="allowContact" ${profileSettings.allowContact!==false?'checked':''}> Izinkan pihak terkait menghubungi saya untuk proses pengembalian barang.</label><button type="button" class="btn btn-primary" data-action="save-profile">Simpan Pengaturan</button></div></section></div>`,'Metode Kontak');
+}
+
+function privacyPage() {
+  return layout(`<div class="page page-inner"><section class="page-card"><h2 class="section-title">Privasi dan Keamanan</h2><div class="settings-grid" style="margin-top:14px"><label class="page-card"><input type="checkbox" data-profile-check="hideExactLocation" ${profileSettings.hideExactLocation!==false?'checked':''}> Sembunyikan koordinat tepat dari tampilan publik.</label><div class="security-note">${icon('lock-keyhole',18)}<span>Jawaban verifikasi klaim tidak ditampilkan pada kartu hasil pencarian.</span></div><button type="button" class="btn btn-primary" data-action="save-profile">Simpan Pengaturan</button></div></section></div>`,'Privasi dan Keamanan');
+}
+
+function genericPage(title, iconName, description) {
+  return layout(`<div class="page page-inner">${emptyState(iconName,title,description,'Kembali ke Beranda','go-home')}</div>`,title);
+}
+
+function emptyState(iconName,title,text,button,action) { return `<div class="state-card"><div class="state-icon">${icon(iconName,28)}</div><h3>${title}</h3><p>${text}</p><button class="btn btn-primary btn-sm" data-action="${action}">${button}</button></div>`; }
+
+function moreSheet() {
+  return { title: 'Layanan Lainnya', compact: true, body: `<div class="service-grid compact-services">${serviceButton('help','Bantuan','circle-help')}${serviceButton('about','Tentang','info')}</div>` };
+}
+
+function assistantSheet() {
+  return `<div class="sheet-backdrop" data-action="close-assistant"><section class="sheet" data-sheet-kind="assistant" role="dialog" aria-modal="true" aria-label="Asisten GetBack AI" onclick="event.stopPropagation()"><div class="sheet-drag-region" data-sheet-drag aria-label="Seret modal ke atas atau ke bawah"><div class="sheet-handle">—</div><div class="sheet-head"><h2>Asisten GetBack AI</h2></div></div><div class="sheet-body"><div class="quick-prompts">${['Rapikan deskripsi barang','Jelaskan nilai kecocokan','Buat pertanyaan verifikasi','Panduan penyerahan aman'].map(p=>`<button class="chip" data-prompt="${p}">${p}</button>`).join('')}</div><div class="chat-log">${state.chat.map(m=>`<div class="message ${m.role}">${m.text}</div>`).join('')}</div><div class="chat-input"><input id="chat-input" class="field-control" placeholder="Tulis pertanyaan..."><button class="btn btn-primary" data-action="send-chat" aria-label="Kirim">${icon('send',18)}</button></div></div></section></div>`;
+}
+
+function genericSheet(modal) {
+  const centered = Boolean(modal.centered);
+  const backdropClass = centered ? 'sheet-backdrop centered-modal' : 'sheet-backdrop';
+  const sheetClass = `sheet ${modal.compact?'compact-sheet':''} ${centered?'centered-sheet':''}`.trim();
+  const header = centered
+    ? `<div class="sheet-head"><h2>${modal.title}</h2></div>`
+    : `<div class="sheet-drag-region" data-sheet-drag aria-label="Seret modal ke atas atau ke bawah"><div class="sheet-handle">—</div><div class="sheet-head"><h2>${modal.title}</h2></div></div>`;
+  return `<div class="${backdropClass}" data-sheet-backdrop="modal"><section class="${sheetClass}" data-sheet-kind="modal" role="dialog" aria-modal="true">${header}<div class="sheet-body">${modal.body}</div></section></div>`;
+}
+
+function openModalWithoutRender(modal) {
+  state.modal = modal;
+
+  const existingSheet = document.querySelector('.sheet[data-sheet-kind="modal"]');
+  existingSheet?.closest('.sheet-backdrop')?.remove();
+
+  app.insertAdjacentHTML('beforeend', genericSheet(modal));
+  const sheet = document.querySelector('.sheet[data-sheet-kind="modal"]');
+  const backdrop = sheet?.closest('.sheet-backdrop');
+  if (!sheet || !backdrop) return;
+
+  if (!modal.centered) setupDraggableSheets(backdrop, { enter: true });
+}
+
+function closeSheetWithoutRender(kind, animate = true) {
+  const sheet = document.querySelector(`.sheet[data-sheet-kind="${kind}"]`);
+  const backdrop = sheet?.closest('.sheet-backdrop');
+
+  if (kind === 'assistant') state.assistantOpen = false;
+  else state.modal = null;
+
+  if (!sheet || !backdrop) return;
+  const remove = () => backdrop.remove();
+
+  if (!animate) {
+    remove();
+    return;
+  }
+
+  if (sheet.classList.contains('centered-sheet')) {
+    sheet.style.transition = 'opacity .18s ease, transform .18s ease';
+    sheet.style.opacity = '0';
+    sheet.style.transform = 'scale(.96)';
+    backdrop.style.backgroundColor = 'rgba(16,29,23,0)';
+    window.setTimeout(remove, 190);
+    return;
+  }
+
+  const distance = sheet.getBoundingClientRect().height + 40;
+  sheet.classList.remove('dragging');
+  sheet.style.transform = `translate3d(0, ${Math.round(distance)}px, 0)`;
+  backdrop.style.backgroundColor = 'rgba(16,29,23,0)';
+  window.setTimeout(remove, 240);
+}
+
+function setupDraggableSheets(root = document, options = {}) {
+  root.querySelectorAll('.sheet').forEach((sheet) => {
+    const dragRegion = sheet.querySelector('[data-sheet-drag]');
+    const backdrop = sheet.closest('.sheet-backdrop');
+    if (!dragRegion || !backdrop) return;
+
+    const viewportHeight = () => window.visualViewport?.height || window.innerHeight;
+    sheet.style.height = 'auto';
+    const naturalHeight = sheet.scrollHeight;
+    const isCompact = sheet.classList.contains('compact-sheet');
+    const desiredHeight = isCompact
+      ? Math.min(viewportHeight() * 0.34, Math.max(180, naturalHeight))
+      : Math.min(viewportHeight() * 0.92, Math.max(320, naturalHeight));
+    sheet.style.height = `${Math.round(desiredHeight)}px`;
+
+    let dragging = false;
+    let startY = 0;
+    let startOffset = 0;
+    let currentOffset = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let velocityY = 0;
+
+    const sheetHeight = () => sheet.getBoundingClientRect().height;
+    const collapsedOffset = () => {
+      const visibleHeight = Math.min(360, Math.max(250, viewportHeight() * 0.42));
+      const offset = Math.max(0, sheetHeight() - visibleHeight);
+      return offset < 90 ? 0 : offset;
+    };
+
+    const setOffset = (offset, animate = true) => {
+      currentOffset = Math.max(0, Math.min(sheetHeight() + 36, offset));
+      sheet.classList.toggle('dragging', !animate);
+      sheet.style.transform = `translate3d(0, ${Math.round(currentOffset)}px, 0)`;
+      const progress = Math.min(1, currentOffset / Math.max(1, sheetHeight()));
+      const alpha = Math.max(0, 0.38 * (1 - progress));
+      backdrop.style.backgroundColor = `rgba(16,29,23,${alpha.toFixed(3)})`;
+    };
+
+    const dismiss = () => {
+      sheet.classList.remove('dragging');
+      sheet.style.transform = `translate3d(0, ${Math.round(sheetHeight() + 36)}px, 0)`;
+      backdrop.style.backgroundColor = 'rgba(16,29,23,0)';
+      window.setTimeout(() => closeSheetWithoutRender(sheet.dataset.sheetKind, false), 220);
+    };
+
+    const finishDrag = (event) => {
+      if (!dragging) return;
+      dragging = false;
+      try { dragRegion.releasePointerCapture(event.pointerId); } catch (_) {}
+
+      const collapsed = collapsedOffset();
+      const closeThreshold = Math.max(collapsed + 110, sheetHeight() * 0.72);
+
+      if (velocityY > 0.95 || currentOffset > closeThreshold) {
+        dismiss();
+        return;
+      }
+
+      let target = 0;
+      if (velocityY < -0.65) {
+        target = 0;
+      } else if (collapsed > 0) {
+        target = Math.abs(currentOffset) <= Math.abs(currentOffset - collapsed) ? 0 : collapsed;
+      }
+
+      sheet.classList.remove('dragging');
+      setOffset(target, true);
+    };
+
+    dragRegion.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true;
+      startY = event.clientY;
+      startOffset = currentOffset;
+      lastY = event.clientY;
+      lastTime = performance.now();
+      velocityY = 0;
+      sheet.classList.add('dragging');
+      dragRegion.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    dragRegion.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const elapsed = Math.max(1, now - lastTime);
+      const instantVelocity = (event.clientY - lastY) / elapsed;
+      velocityY = velocityY * 0.72 + instantVelocity * 0.28;
+      const dragOffset = startOffset + (event.clientY - startY);
+      const resistance = dragOffset < 0 ? dragOffset * 0.18 : dragOffset;
+      setOffset(resistance, false);
+      lastY = event.clientY;
+      lastTime = now;
+      event.preventDefault();
+    });
+
+    dragRegion.addEventListener('pointerup', finishDrag);
+    dragRegion.addEventListener('pointercancel', finishDrag);
+
+    if (options.enter) {
+      setOffset(sheetHeight() + 36, false);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          sheet.classList.remove('dragging');
+          setOffset(0, true);
+        });
+      });
+    } else {
+      setOffset(0, true);
+    }
+  });
+}
+
+let bannerController = null;
+let bannerAutoTimer = null;
+
+function updateBannerCarousel(index, animate = true) {
+  const total = banners.length;
+  const normalized = ((index % total) + total) % total;
+  state.banner = normalized;
+  if (bannerController) bannerController.goToLogical(normalized, animate);
+}
+
+function setupBannerCarousel() {
+  clearInterval(bannerAutoTimer);
+  bannerController = null;
+
+  const carousel = document.querySelector('[data-banner-carousel]');
+  const track = document.querySelector('[data-banner-track]');
+  if (!carousel || !track || banners.length < 2) return;
+
+  const total = banners.length;
+  let visualIndex = state.banner + 1;
+  let dragging = false;
+  let startX = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  let velocityX = 0;
+  let moved = false;
+  let paused = false;
+
+  const width = () => carousel.clientWidth;
+  const logicalFromVisual = (index) => ((index - 1) % total + total) % total;
+
+  const updateUi = () => {
+    document.querySelectorAll('[data-banner]').forEach((dot) => {
+      dot.classList.toggle('active', Number(dot.dataset.banner) === state.banner);
+    });
+    track.querySelectorAll('.banner-slide').forEach((slide) => {
+      slide.setAttribute('aria-hidden', Number(slide.dataset.logical) === state.banner ? 'false' : 'true');
+    });
+  };
+
+  const applyPosition = (animate = true) => {
+    track.classList.toggle('dragging', !animate);
+    track.style.transform = `translate3d(-${visualIndex * width()}px, 0, 0)`;
+    updateUi();
+  };
+
+  const restartAuto = () => {
+    clearInterval(bannerAutoTimer);
+    bannerAutoTimer = window.setInterval(() => {
+      if (!dragging && !paused && document.visibilityState === 'visible') moveBy(1, true, false);
+    }, 3600);
+  };
+
+  const instantReposition = (index) => {
+    visualIndex = index;
+    const previousTransition = track.style.transition;
+    track.style.transition = 'none';
+    track.classList.add('dragging');
+    track.style.transform = `translate3d(-${visualIndex * width()}px, 0, 0)`;
+    // Force the no-transition position to commit before transitions are restored.
+    void track.offsetWidth;
+    track.style.transition = previousTransition;
+    track.classList.remove('dragging');
+  };
+
+  const normalizeClone = () => {
+    // The visible move into the cloned first card always travels LEFT.
+    // Then we silently teleport to the identical real first card with transition disabled.
+    if (visualIndex === total + 1) {
+      instantReposition(1);
+    } else if (visualIndex === 0) {
+      instantReposition(total);
+    }
+  };
+
+  const moveBy = (direction, animate = true, restart = true) => {
+    visualIndex += direction;
+    state.banner = logicalFromVisual(visualIndex);
+    applyPosition(animate);
+    if (restart) restartAuto();
+  };
+
+  const goToLogical = (logicalIndex, animate = true) => {
+    state.banner = ((logicalIndex % total) + total) % total;
+    visualIndex = state.banner + 1;
+    applyPosition(animate);
+    restartAuto();
+  };
+
+  bannerController = { goToLogical, moveBy };
+
+  track.addEventListener('transitionend', normalizeClone);
+
+  carousel.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragging = true;
+    moved = false;
+    paused = true;
+    startX = event.clientX;
+    lastX = event.clientX;
+    lastTime = performance.now();
+    velocityX = 0;
+    track.classList.add('dragging');
+    carousel.setPointerCapture(event.pointerId);
+  });
+
+  carousel.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const delta = event.clientX - startX;
+    if (Math.abs(delta) > 5) moved = true;
+    const now = performance.now();
+    const elapsed = Math.max(1, now - lastTime);
+    const instantVelocity = (event.clientX - lastX) / elapsed;
+    velocityX = velocityX * 0.72 + instantVelocity * 0.28;
+    track.style.transform = `translate3d(${(-visualIndex * width()) + delta}px, 0, 0)`;
+    lastX = event.clientX;
+    lastTime = now;
+    if (moved) event.preventDefault();
+  });
+
+  const finish = (event) => {
+    if (!dragging) return;
+    dragging = false;
+    paused = false;
+    try { carousel.releasePointerCapture(event.pointerId); } catch (_) {}
+    const delta = event.clientX - startX;
+    const threshold = width() * 0.16;
+    if (delta < -threshold || velocityX < -0.5) moveBy(1, true);
+    else if (delta > threshold || velocityX > 0.5) moveBy(-1, true);
+    else {
+      applyPosition(true);
+      restartAuto();
+    }
+  };
+
+  carousel.addEventListener('pointerup', finish);
+  carousel.addEventListener('pointercancel', finish);
+  carousel.addEventListener('mouseenter', () => { paused = true; });
+  carousel.addEventListener('mouseleave', () => { paused = false; restartAuto(); });
+  carousel.addEventListener('focusin', () => { paused = true; });
+  carousel.addEventListener('focusout', () => { paused = false; restartAuto(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') restartAuto();
+  });
+  carousel.addEventListener('click', (event) => {
+    if (moved) {
+      event.preventDefault();
+      event.stopPropagation();
+      moved = false;
+    }
+  }, true);
+
+  applyPosition(false);
+  requestAnimationFrame(() => track.classList.remove('dragging'));
+  restartAuto();
+}
+
+function setupDetailGallery() {
+  const gallery = document.querySelector('[data-detail-gallery]');
+  if (!gallery) return;
+  const dots = [...document.querySelectorAll('[data-gallery-dot]')];
+  if (!dots.length) return;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const width = gallery.clientWidth || 1;
+    const index = Math.max(0, Math.min(dots.length - 1, Math.round(gallery.scrollLeft / width)));
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+  };
+  gallery.addEventListener('scroll', () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  }, { passive:true });
+  update();
+}
+
+function render() {
+  const views = {
+      home: homePage,
+      search: searchPage,
+      results: resultsPage,
+      detail: detailPage,
+      report: reportPage,
+      claims: claimsPage,
+      profile: profilePage,
+      notifications: notificationsPage,
+      locations: locationsPage,
+      messages: messagesPage,
+      help: helpPage,
+      'help-search': helpSearchPage,
+      'help-report': helpReportPage,
+      'help-verification': helpVerificationPage,
+      'help-handover': helpHandoverPage,
+      'help-fraud': helpFraudPage,
+      admin: adminPage,
+      research: researchPage,
+      'profile-data': profileDataPage,
+      contact: contactPage,
+      privacy: privacyPage,
+      about: aboutPage,
+      more: homePage
+    };
+  app.innerHTML = (views[state.view] || homePage)();
+  refreshIcons();
+  setupDraggableSheets();
+  setupRealtimeGreeting();
+  setupDetailGallery();
+  setupBottomNavSlider();
+}
+
+app.addEventListener('click', async (event) => {
+  if (event.target?.matches?.('[data-sheet-backdrop="modal"]')) {
+    closeSheetWithoutRender('modal');
+    return;
+  }
+
+  const target = event.target.closest('button,[data-detail],[data-owned-detail],[data-action]');
+  if (!target) return;
+
+  if (target.dataset.action !== 'enable-notifications') requestNotificationPermissionFromUserGesture();
+
+  if (target.dataset.view) {
+    if (target.dataset.view === 'more') { openModalWithoutRender(moreSheet()); return; }
+    if (target.dataset.view === 'research') {
+      try { await initFirebase(); if (isBackendConfigured()) await pullCloudRecords(); } catch {}
+      setView('research'); return;
+    }
+    setView(target.dataset.view); return;
+  }
+  if (target.dataset.ownedDetail) { state.selectedItem = target.dataset.ownedDetail; state.detailMode = 'owned'; setView('detail'); return; }
+  if (target.dataset.detail) { state.selectedItem = target.dataset.detail; state.detailMode = 'search'; setView('detail'); return; }
+  if (target.dataset.banner) { updateBannerCarousel(Number(target.dataset.banner), true); return; }
+  if (target.dataset.notifFilter) { state.notificationFilter = target.dataset.notifFilter; render(); return; }
+  if (target.dataset.prompt) {
+    state.chat.push({ role:'user', text: target.dataset.prompt });
+    state.chat.push({ role:'ai', text: assistantResponse(target.dataset.prompt) });
+    render(); return;
+  }
+
+  const action = target.dataset.action;
+  if (!action) return;
+  switch (action) {
+    case 'back': goBack(); break;
+    case 'mark-found-taken': {
+      const id = target.dataset.itemId || state.selectedItem || '';
+      const item = foundItems.find(x => x.id === id);
+      if (!item || !isSatpamCustody(item)) { showToast('Barang tidak dapat diperbarui.'); break; }
+      if (item.status === 'Sudah diambil') { goBack(); break; }
+      target.disabled = true;
+      const cloud = await pushCloudRecord('found_item', item.id, {
+        id:item.id,
+        ownerUid:item.ownerUid,
+        status:'Sudah diambil',
+        takenAt:Date.now(),
+        takenByUid:firebaseUser?.uid || ''
+      }, { verify:false });
+      if (!cloud.ok) { target.disabled = false; showToast(cloud.message || 'Status barang gagal diperbarui.'); break; }
+      item.status = 'Sudah diambil';
+      item.takenAt = Date.now();
+      item.updatedAt = Date.now();
+      runMatchingSearch();
+      state.detailMode = 'search';
+      goBack();
+      setTimeout(() => showToast('Barang ditandai sudah diambil.'), 120);
+      break;
+    }
+    case 'match-feedback': {
+      const item = items.find(x=>x.id===(target.dataset.itemId||state.selectedItem)) || foundItems.find(x=>x.id===(target.dataset.itemId||state.selectedItem));
+      const isCorrect = target.dataset.feedback === 'true';
+      const ok = await saveMatchFeedback(item, isCorrect);
+      if (ok) { render(); showToast(isCorrect?'Match dikonfirmasi. Terima kasih.':'Feedback tersimpan.'); }
+      else showToast('Feedback belum dapat disimpan.');
+      break;
+    }
+    case 'export-research-json': {
+      downloadTextFile(`getback-research-${Date.now()}.json`, JSON.stringify({ modelVersion:MATCH_MODEL_VERSION, searches:researchSearches.filter(x=>x?.consent===true), feedback:researchFeedback }, null, 2), 'application/json');
+      break;
+    }
+    case 'export-research-csv': {
+      downloadTextFile(`getback-research-${Date.now()}.csv`, researchCsv(), 'text/csv');
+      break;
+    }
+    case 'assistant': state.assistantOpen=true; render(); break;
+    case 'close-assistant': closeSheetWithoutRender('assistant'); break;
+    case 'close-modal': closeSheetWithoutRender('modal'); break;
+    case 'send-chat': {
+      const input = document.querySelector('#chat-input'); const text = input?.value.trim();
+      if (text) { state.chat.push({role:'user',text}); state.chat.push({role:'ai',text:assistantResponse(text)}); render(); }
+      break;
+    }
+    case 'continue-search': {
+      const homeName = document.querySelector('#home-name');
+      const homeCategory = document.querySelector('#home-category');
+      if (homeName) state.search.nama = homeName.value;
+      if (homeCategory) state.search.kategori = homeCategory.value;
+      if (!isHomeContinueValid()) { updateHomeContinueButtonState(); break; }
+      state.searchStep = 1;
+      setView('search');
+      break;
+    }
+    case 'search-prev': if(state.searchStep>1) state.searchStep--; renderAndScrollTop(); break;
+    case 'search-next':
+      if(!isSearchStepValid()) break;
+      if(state.searchStep<4){state.searchStep++;renderAndScrollTop();}
+      else {
+        const startedAt = performance.now();
+        state.loading=true; render();
+        try { await initFirebase(); if (isBackendConfigured()) await pullCloudRecords(); } catch { /* data hanya tersedia dari Firestore */ }
+        state.loading=false;
+        runMatchingSearch();
+        state.currentSearchId = createSearchId();
+        state.currentSearchLatencyMs = performance.now() - startedAt;
+        setView('results');
+        void saveResearchSearch(state.currentSearchId, state.currentSearchLatencyMs);
+      }
+      break;
+    case 'choose-report-photo': {
+      const index = Number(target.dataset.photoIndex);
+      if (!Number.isInteger(index) || index < 0 || index > 2) break;
+      openModalWithoutRender({
+        title: `Foto ${index + 1}`,
+        centered: true,
+        body: `<div class="form-section"><div style="display:grid;grid-template-columns:1fr;gap:10px"><button type="button" class="btn btn-secondary" data-action="pick-report-photo-source" data-photo-index="${index}" data-photo-source="camera">Foto</button><button type="button" class="btn btn-primary" data-action="pick-report-photo-source" data-photo-index="${index}" data-photo-source="gallery">Galeri</button></div></div>`
+      });
+      break;
+    }
+    case 'pick-report-photo-source': {
+      const index = Number(target.dataset.photoIndex);
+      const source = target.dataset.photoSource;
+      if (!Number.isInteger(index) || index < 0 || index > 2) break;
+
+      // Tutup modal SEBELUM membuka camera/gallery picker. Input dibuat di luar modal
+      // agar Chrome Android tidak memulihkan modal ketika kembali dari picker.
+      closeSheetWithoutRender('modal', false);
+      app.querySelectorAll('[data-temp-report-photo-picker]').forEach(node => node.remove());
+
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.hidden = true;
+      input.dataset.reportPhoto = String(index);
+      input.dataset.tempReportPhotoPicker = '1';
+      if (source === 'camera') input.setAttribute('capture', 'environment');
+      app.appendChild(input);
+      input.click();
+      break;
+    }
+    case 'report-prev': if(state.reportStep>1) state.reportStep--; renderAndScrollTop(); break;
+    case 'report-next':
+      if(!isReportStepValid()) break;
+      if(state.reportStep<6){state.reportStep++;renderAndScrollTop();}
+      else {
+        if (state.reportSubmitting) break;
+        state.reportSubmitting = true;
+        render();
+        const savedReport = await saveCurrentReport();
+        if (!savedReport?.item) {
+          state.reportSubmitting = false;
+          render();
+          showToast(savedReport?.cloud?.message || 'Laporan gagal disimpan ke Firestore.');
+          break;
+        }
+        state.reportData={};
+        state.reportPhotos=[null,null,null];
+        state.reportPhotoSignatures=[null,null,null];
+        state.reportStep=1;
+        state.reportSubmitting=false;
+        setView('home');
+        showToast('Laporan berhasil dikirim.');
+      }
+      break;
+    case 'start-claim':
+      state.claimData={ itemId: target.dataset.itemId || state.selectedItem || '' };
+      state.claimFiles=[null,null,null]; state.claimStep=1; setView('claims'); break;
+    case 'claim-prev': if(state.claimStep>1) state.claimStep--; renderAndScrollTop(); break;
+    case 'claim-next':
+      if(!isClaimStepValid()) break;
+      if(state.claimStep<4){state.claimStep++;renderAndScrollTop();}
+      else {
+        const savedClaim = await saveCurrentClaim();
+        if (!savedClaim) { showToast('Klaim tidak dapat disimpan.'); break; }
+        state.claimData={}; state.claimFiles=[null,null,null]; state.claimStep=1;
+        setView('home'); showToast(`Klaim ${savedClaim.id} berhasil dikirim.`);
+      }
+      break;
+    case 'share': navigator.clipboard?.writeText(location.href).then(()=>showToast('Tautan detail disalin.')).catch(()=>showToast('Bagikan melalui menu browser.')); break;
+    case 'enable-notifications': await requestBrowserNotificationPermission({ feedback: true }); render(); break;
+    case 'read-all': { const unread=notifications.filter(n=>n.unread); const results=await Promise.all(unread.map(n=>pushCloudRecord('notification',n.id,{...n,unread:false},{silent:true}))); if(results.every(r=>r.ok)){ notifications=notifications.map(n=>({...n,unread:false})); render(); showToast('Semua notifikasi ditandai dibaca.'); } else showToast('Sebagian notifikasi gagal diperbarui di Firestore.'); break; }
+    case 'notif-action': setView('home'); break;
+    case 'banner-action': { const index = Number(target.dataset.bannerAction ?? state.banner); state.banner = index; setView(index===1?'locations':index===2?'profile':'help'); break; }
+    case 'gps-search': await useGpsFor('search'); break;
+    case 'gps-report': await useGpsFor('report'); break;
+    case 'gps-location': await useGpsFor('location'); break;
+    case 'save-location': {
+      const form=state.locationForm||{};
+      if(!String(form.name||'').trim() || !String(form.address||'').trim()) break;
+      const loc={id:`LOC-${Date.now().toString(36).toUpperCase()}`,name:String(form.name).trim(),address:String(form.address).trim(),lat:Number.isFinite(Number(form.lat))?Number(form.lat):null,lng:Number.isFinite(Number(form.lng))?Number(form.lng):null,createdAt:Date.now(),updatedAt:Date.now()};
+      const cloud=await pushCloudRecord('location',loc.id,loc); if(!cloud.ok){showToast(cloud.message||'Lokasi gagal disimpan ke Firestore.');break;} savedLocations.unshift({...loc,ownerUid:firebaseUser?.uid||loc.ownerUid}); state.locationForm={}; render(); showToast('Lokasi penitipan disimpan ke Firestore.'); break;
+    }
+    case 'delete-location': {
+      const id=target.dataset.locationId; const ok=await deleteCloudRecord('location',id); if(ok){savedLocations=savedLocations.filter(x=>x.id!==id);render();showToast('Lokasi dihapus dari Firestore.');} break;
+    }
+    case 'save-profile': { const cloud=await pushCloudRecord('profile','profile',profileSettings); showToast(cloud.ok?'Pengaturan disimpan ke Firestore.':(cloud.message||'Pengaturan gagal disimpan.')); break; }
+    case 'sync-backend': {
+      try {
+        await initFirebase();
+        if (!firebaseUser) throw new Error(firebaseAuthError || 'Authentication belum siap');
+        await pullCloudRecords();
+        render();
+      } catch (error) {
+        firebaseWriteError = readableFirebaseError(error);
+        render();
+        // Refresh manual gagal secara diam-diam; status koneksi tidak ditampilkan ke pengguna.
+      }
+      break;
+    }
+    case 'moderate-item': {
+      const item=foundItems.find(x=>x.id===target.dataset.itemId); if(!item) break;
+      const nextStatus=target.dataset.status||'Aktif'; const updated={...item,status:nextStatus,updatedAt:Date.now()};
+      const cloud=await pushCloudRecord('found_item',item.id,updated); if(!cloud.ok){showToast(cloud.message||'Status gagal diperbarui.');break;} Object.assign(item,updated);
+      const log={id:`MOD-${Date.now().toString(36).toUpperCase()}`,text:`${item.name}: status diubah menjadi ${item.status}.`,createdAt:Date.now(),updatedAt:Date.now()}; const logCloud=await pushCloudRecord('moderation',log.id,log,{silent:true}); if(logCloud.ok) moderationLogs.unshift(log); runMatchingSearch(); render(); showToast('Status laporan diperbarui di Firestore.'); break;
+    }
+    case 'review-claim': {
+      const claim=claims.find(x=>x.id===target.dataset.claimId); if(!claim) break;
+      const nextStatus=target.dataset.status||'Menunggu verifikasi'; const updatedClaim={...claim,status:nextStatus,updatedAt:Date.now()}; const claimCloud=await pushCloudRecord('claim',claim.id,updatedClaim); if(!claimCloud.ok){showToast(claimCloud.message||'Klaim gagal diperbarui.');break;} Object.assign(claim,updatedClaim);
+      const related=foundItems.find(x=>x.id===claim.itemId); if(related && claim.status==='Klaim diterima'){ const updatedItem={...related,status:'Diklaim',updatedAt:Date.now()}; const itemCloud=await pushCloudRecord('found_item',related.id,updatedItem,{silent:true}); if(itemCloud.ok) Object.assign(related,updatedItem); }
+      const log={id:`MOD-${Date.now().toString(36).toUpperCase()}`,text:`${claim.id}: ${claim.status}.`,createdAt:Date.now(),updatedAt:Date.now()}; const logCloud=await pushCloudRecord('moderation',log.id,log,{silent:true}); if(logCloud.ok) moderationLogs.unshift(log); await createActivity('Klaim',claim.status,claim.itemName,`${claim.id} — ${claim.status}.`,claim.id); await createNotification('Klaim',claim.status,`${claim.id} untuk ${claim.itemName}.`,'Periksa status'); runMatchingSearch(); render(); showToast('Status klaim diperbarui di Firestore.'); break;
+    }
+    case 'report-problem': state.modal={title:'Laporkan Masalah',body:`<div class="form-section"><div class="field"><label>Jenis masalah</label><select class="field-control" data-problem="type"><option>Informasi menyesatkan</option><option>Barang mencurigakan</option><option>Data pribadi terlihat</option></select></div><div class="field"><label>Keterangan</label><textarea class="field-control" data-problem="detail"></textarea></div><button class="btn btn-danger btn-block" data-action="submit-report-problem">Kirim Laporan</button></div>`}; render(); break;
+    case 'submit-report-problem': { const log={id:`MOD-${Date.now().toString(36).toUpperCase()}`,text:'Laporan masalah baru diterima.',createdAt:Date.now(),updatedAt:Date.now()}; const cloud=await pushCloudRecord('moderation',log.id,log); if(!cloud.ok){showToast(cloud.message||'Laporan masalah gagal disimpan.');break;} moderationLogs.unshift(log); state.modal=null; render(); showToast('Laporan masalah disimpan ke Firestore.'); break; }
+    case 'go-home': state.detailMode='search'; setView('home'); break;
+    default: showToast('Fitur dibuka.');
+  }
+});
+
+app.addEventListener('input', (event) => {
+  const el = event.target;
+  if (el.dataset.bind) {
+    const [,key] = el.dataset.bind.split('.');
+    state.search[key] = el.value;
+    updateSearchNextButtonState();
+    updateHomeContinueButtonState();
+  }
+  if (el.dataset.report) {
+    state.reportData[el.dataset.report] = el.value;
+    if (el.dataset.report === 'customStorageLocation') {
+      const customLocation = String(el.value || '').trim();
+      if (customLocation) {
+        state.reportData.storageMethod = 'Tempat lain';
+        state.reportData.storageLocation = el.value;
+        document.querySelectorAll('input[data-report-radio="storageMethod"]').forEach(radio => { radio.checked = false; });
+      } else if (state.reportData.storageMethod === 'Tempat lain') {
+        state.reportData.storageMethod = '';
+        state.reportData.storageLocation = '';
+      }
+    }
+    updateReportNextButtonState();
+  }
+  if (el.dataset.claim) {
+    state.claimData[el.dataset.claim] = el.value;
+    updateClaimNextButtonState();
+  }
+  if (el.dataset.profile) {
+    profileSettings[el.dataset.profile] = el.value;
+  }
+  if (el.dataset.location) {
+    state.locationForm = { ...(state.locationForm||{}), [el.dataset.location]: el.value };
+    const saveButton=document.querySelector('[data-action="save-location"]');
+    if(saveButton) saveButton.disabled=!(String(state.locationForm.name||'').trim()&&String(state.locationForm.address||'').trim());
+  }
+});
+
+
+app.addEventListener('change', async (event) => {
+  const el = event.target;
+  if (el.dataset?.bind) {
+    const [,key] = el.dataset.bind.split('.');
+    state.search[key] = el.value;
+    updateSearchNextButtonState();
+    updateHomeContinueButtonState();
+  }
+  if (el.dataset?.reportPhoto !== undefined) {
+    const index = Number(el.dataset.reportPhoto);
+    const file = el.files?.[0];
+    const temporaryPicker = el.dataset.tempReportPhotoPicker !== undefined;
+
+    // Modal harus tetap tertutup sepanjang proses pemrosesan foto.
+    state.modal = null;
+    closeSheetWithoutRender('modal', false);
+
+    if (!file) {
+      if (temporaryPicker) el.remove();
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      if (temporaryPicker) el.remove();
+      showToast('Pilih file gambar.');
+      return;
+    }
+    try {
+      state.reportPhotos[index] = await compressImageFile(file);
+      state.reportPhotoSignatures[index] = await imageSignatureFromDataUrl(state.reportPhotos[index]);
+      if (temporaryPicker) el.remove();
+      state.modal = null;
+      render();
+      // Pengaman khusus Chrome Android: jangan biarkan backdrop/modal lama tersisa.
+      document.querySelectorAll('[data-sheet-backdrop="modal"]').forEach(node => node.remove());
+    } catch {
+      if (temporaryPicker) el.remove();
+      state.modal = null;
+      document.querySelectorAll('[data-sheet-backdrop="modal"]').forEach(node => node.remove());
+      showToast('Foto tidak dapat diproses.');
+    }
+    return;
+  }
+  if (el.dataset?.searchPhoto !== undefined) {
+    const file = el.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('Pilih file gambar.'); return; }
+    try {
+      state.searchPhoto = await compressImageFile(file, 700, 0.65);
+      state.searchPhotoSignature = await imageSignatureFromDataUrl(state.searchPhoto);
+      render();
+    } catch {
+      showToast('Foto tidak dapat diproses.');
+    }
+    return;
+  }
+  if (el.dataset?.researchConsent !== undefined) {
+    state.searchResearchConsent = Boolean(el.checked);
+    return;
+  }
+  if (el.dataset?.claimFile !== undefined) {
+    const index=Number(el.dataset.claimFile); const file=el.files?.[0]; if(!file) return;
+    try { state.claimFiles[index]=await prepareClaimFile(file); render(); }
+    catch { showToast('Bukti gagal diproses atau ukuran file terlalu besar.'); }
+    return;
+  }
+  if (el.dataset?.claimRadio) {
+    state.claimData[el.dataset.claimRadio]=el.value; updateClaimNextButtonState(); return;
+  }
+  if (el.dataset?.profileCheck) {
+    profileSettings[el.dataset.profileCheck]=el.checked; return;
+  }
+  if (el.dataset?.profile) {
+    profileSettings[el.dataset.profile]=el.value; return;
+  }
+  if (el.dataset?.reportRadio) {
+    state.reportData[el.dataset.reportRadio] = el.value;
+    if (el.dataset.reportRadio === 'storageMethod') {
+      state.reportData.customStorageLocation = '';
+      state.reportData.storageLocation = el.value === 'Dibawa penemu' ? '' : el.value;
+    }
+    updateReportNextButtonState();
+    render();
+    return;
+  }
+  if (el.dataset?.reportCheck) {
+    state.reportData[el.dataset.reportCheck] = el.checked;
+    updateReportNextButtonState();
+    return;
+  }
+  if (el.dataset?.report) {
+    state.reportData[el.dataset.report] = el.value;
+    updateReportNextButtonState();
+  }
+  if (el.dataset?.bind) {
+    const [,key] = el.dataset.bind.split('.');
+    state.search[key] = el.value;
+    updateSearchNextButtonState();
+  }
+});
+
+
+window.addEventListener('online', async ()=>{state.offline=false;render(); try{await initFirebase(); if(isBackendConfigured()) await pullCloudRecords();}catch{} render();});
+window.addEventListener('offline',()=>{state.offline=true;render();});
+
+let lastForegroundCloudRefresh = 0;
+async function refreshFromFirestoreOnForeground() {
+  if (!navigator.onLine || document.visibilityState !== 'visible') return;
+  if (Date.now() - lastForegroundCloudRefresh < 2500) return;
+  lastForegroundCloudRefresh = Date.now();
+  try {
+    await initFirebase();
+    if (isBackendConfigured()) {
+      await pullCloudRecords();
+      render();
+    }
+  } catch {}
+}
+document.addEventListener('visibilitychange', refreshFromFirestoreOnForeground);
+window.addEventListener('focus', refreshFromFirestoreOnForeground);
+
+// Nonaktifkan menu native saat long-press/klik kanan agar Share/Print tidak muncul dari halaman.
+const suppressNativePageMenu = (event) => event.preventDefault();
+window.addEventListener('contextmenu', suppressNativePageMenu, { capture: true });
+document.addEventListener('dragstart', suppressNativePageMenu, { capture: true });
+document.addEventListener('selectstart', (event) => {
+  if (!event.target.closest('input, textarea, select')) event.preventDefault();
+}, { capture: true });
+// Cegah pemanggilan print dari script aplikasi.
+window.print = () => {};
+
+function assistantResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('deskripsi')) return 'Gunakan urutan: jenis barang, warna, bahan, merek, ciri unik, lalu kondisi terakhir. Hindari menuliskan nomor identitas atau jawaban verifikasi privat.';
+  if (t.includes('kecocokan')) return 'Nilai kecocokan dihitung dari kategori, warna, merek, kemiripan deskripsi, waktu, dan jarak lokasi. Nilai ini membantu menyaring kandidat, bukan membuktikan kepemilikan.';
+  if (t.includes('verifikasi')) return 'Pertanyaan verifikasi yang baik menanyakan ciri yang tidak terlihat publik, misalnya inisial di bagian dalam, susunan kompartemen, atau isi spesifik yang aman disebutkan.';
+  if (t.includes('aman') || t.includes('penyerahan')) return 'Pilih lokasi penitipan resmi atau tempat publik dengan petugas. Jangan bertemu sendirian dan jangan menyerahkan barang sebelum verifikasi selesai.';
+  return 'Saya memahami pertanyaan Anda. Saya dapat membantu menjelaskan alur pencarian, pelaporan, klaim, dan keamanan. Jelaskan barang atau tahap yang sedang Anda kerjakan.';
+}
+
+// Render UI selalu lebih dulu. Firebase tidak boleh memblokir aplikasi saat file dibuka.
+try {
+  render();
+} catch (error) {
+  console.error('Render awal gagal', error);
+  app.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Arial,sans-serif;background:#F4F5F1;color:#1E2923"><section style="max-width:420px;background:#fff;border:1px solid #E3E7E3;border-radius:20px;padding:22px"><h1 style="font-size:18px;margin:0 0 8px">GetBack AI</h1><p style="font-size:13px;line-height:1.6;margin:0">Aplikasi gagal memuat tampilan. Muat ulang halaman.</p></section></main>`;
+}
+
+// Firebase dimulai setelah UI tampil. Jika CDN/Auth/Firestore gagal, aplikasi tetap dapat dibuka.
+if (navigator.onLine) {
+  Promise.resolve()
+    .then(() => initFirebase())
+    .then(async user => {
+      if (!user) return false;
+      await pullCloudRecords();
+      return true;
+    })
+    .then(()=>{ try { render(); } catch {} })
+    .catch(error=>{
+      firebaseWriteError = readableFirebaseError(error);
+      console.error('Sinkronisasi awal Firebase gagal', error);
+      try { render(); } catch {}
+    });
+}
+
+// Service worker dinonaktifkan pada edisi satu-file karena tidak memiliki berkas pendamping.
+
+  </script>
+</body>
+</html>
